@@ -54,9 +54,11 @@
     </tbody>
 </table>
 
-<button class="icon-btn" type="submit">
-    Готово
-</button>
+<div class="sticky-actions">
+    <button class="icon-btn" type="submit">
+        Готово
+    </button>
+</div>
 
 </form>
 
@@ -89,6 +91,7 @@ body {
     background: #f5f7fb;
     font-family: Arial, sans-serif;
     margin: 0;
+    padding-bottom: 84px;
 }
 
 /* PAGE */
@@ -224,6 +227,20 @@ input[type="number"]:focus {
     background: black;
 }
 
+.sticky-actions {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 20;
+    display: flex;
+    justify-content: flex-end;
+    padding: 12px 24px;
+    background: rgba(255, 255, 255, 0.94);
+    border-top: 1px solid #e5e7eb;
+    box-shadow: 0 -4px 18px rgba(0,0,0,0.08);
+}
+
 /* MOBILE */
 
 @media (max-width: 768px) {
@@ -246,6 +263,10 @@ input[type="number"]:focus {
 
     .icon-btn {
         width: 100%;
+    }
+
+    .sticky-actions {
+        padding: 10px;
     }
 
     .actions {

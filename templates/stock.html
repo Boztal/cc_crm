@@ -34,7 +34,7 @@
 
     <tbody>
         {% for stock in stock_items %}
-        <tr>
+        <tr class="{% if stock.quantity == 0 %}zero-stock{% endif %}">
             <td>{{ stock.product.name }}</td>
             <td>{{ stock.product.price }}</td>
             <td>{{ stock.quantity }}</td>
@@ -75,6 +75,16 @@
     padding: 12px;
     border-bottom: 1px solid #e5e7eb;
     text-align: left;
+}
+
+.zero-stock {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.zero-stock td {
+    border-bottom-color: #fecaca;
+    font-weight: 600;
 }
 </style>
 
