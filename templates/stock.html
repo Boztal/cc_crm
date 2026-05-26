@@ -1,4 +1,4 @@
-{% extends 'base.html' %}
+﻿{% extends 'base.html' %}
 
 {% block content %}
 
@@ -10,7 +10,7 @@
 
         {% for product in products %}
         <option value="{{ product.id }}">
-            {{ product.name }} | {{ product.price }} ₸
+            {{ product.name }} | {{ product.price }} ₸ | {{ product.unit }}
         </option>
         {% endfor %}
     </select>
@@ -27,8 +27,10 @@
         <tr>
             <th>Наименование</th>
             <th>Цена</th>
+            <th>Ед. изм.</th>
             <th>Количество</th>
             <th>Сумма</th>
+            <th></th>
         </tr>
     </thead>
 
@@ -37,8 +39,15 @@
         <tr class="{% if stock.quantity == 0 %}zero-stock{% endif %}">
             <td>{{ stock.product.name }}</td>
             <td>{{ stock.product.price }}</td>
+            <td>{{ stock.product.unit }}</td>
             <td>{{ stock.quantity }}</td>
             <td>{{ stock.product.price * stock.quantity }}</td>
+            <td>
+                <form method="POST" action="/delete_stock/{{ stock.id }}"
+                      onsubmit="return confirm('Удалить запись со склада?')">
+                    <button type="submit" class="delete-stock-btn">Удалить</button>
+                </form>
+            </td>
         </tr>
         {% endfor %}
     </tbody>
@@ -85,6 +94,21 @@
 .zero-stock td {
     border-bottom-color: #fecaca;
     font-weight: 600;
+}
+
+.delete-stock-btn {
+    padding: 7px 10px;
+    border: none;
+    border-radius: 7px;
+    background: #fee2e2;
+    color: #991b1b;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.delete-stock-btn:hover {
+    background: #fecaca;
 }
 </style>
 

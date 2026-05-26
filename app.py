@@ -343,6 +343,20 @@ def stock_page():
         stock_items=stock_items
     )
 
+@app.route("/delete_stock/<int:stock_id>", methods=["POST"])
+def delete_stock(stock_id):
+    if "user" not in session:
+        return redirect("/")
+
+    stock_item = Stock.query.get_or_404(stock_id)
+
+    db.session.delete(stock_item)
+    db.session.commit()
+
+    flash("Stock item deleted")
+
+    return redirect("/stock")
+
 @app.route("/add_category", methods=['GET', 'POST'])
 def add_category():
     if "user" not in session:
