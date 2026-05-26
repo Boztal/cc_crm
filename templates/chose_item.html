@@ -1,0 +1,196 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="list-wrapper">
+
+    <h2>Выберите товары для КП</h2>
+
+</div>
+<form method="POST" action="/finish_offer">
+
+<table>
+    <thead>
+        <tr>
+            <th>Наименование</th>
+            <th>Цена</th>
+            <th>Ед. изм.</th>
+            <th>Категория</th>
+            <th>Количество</th>
+        </tr>
+    </thead>
+
+    <tbody>
+
+        {% for item in items %}
+        <tr>
+            <td>{{ item.name }}</td>
+            <td>{{ item.price }}</td>
+            <td>{{ item.unit }}</td>
+            <td>{{ item.category.category_name }}</td>
+            
+
+            <td>
+                <input type="number"
+                       step="0.1"
+                       name="qty_{{ item.id }}"
+                       placeholder="Количество">
+            </td>
+            
+        </tr>
+        {% endfor %}
+
+    </tbody>
+</table>
+
+<button class="icon-btn" type="submit">
+    Готово
+</button>
+
+</form>
+
+<style>
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    background: #f5f7fb;
+    font-family: Arial, sans-serif;
+    margin: 0;
+}
+
+/* PAGE */
+
+.list-wrapper {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+/* CARD */
+
+.table-card {
+    background: white;
+    border-radius: 14px;
+    padding: 20px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+}
+
+/* TITLE */
+
+h2 {
+    margin-top: 0;
+    margin-bottom: 24px;
+    font-size: 24px;
+}
+
+/* TABLE */
+
+.table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 750px;
+}
+
+thead {
+    background: #f1f4f9;
+}
+
+th {
+    padding: 14px;
+    text-align: left;
+    font-size: 13px;
+    color: #555;
+}
+
+td {
+    padding: 12px;
+    border-bottom: 1px solid #ececec;
+    font-size: 14px;
+}
+
+tr:hover {
+    background: #fafafa;
+}
+
+/* INPUT */
+
+input[type="number"] {
+    width: 100%;
+    min-width: 90px;
+    padding: 10px;
+    border: 1px solid #dcdfe5;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+input[type="number"]:focus {
+    outline: none;
+    border-color: #4b7cff;
+}
+
+/* BUTTON */
+
+.actions {
+    margin-top: 24px;
+    display: flex;
+    justify-content: flex-end;
+}
+
+.icon-btn {
+    padding: 12px 22px;
+    background: #111827;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.icon-btn:hover {
+    background: black;
+}
+
+/* MOBILE */
+
+@media (max-width: 768px) {
+
+    .list-wrapper {
+        padding: 10px;
+    }
+
+    .table-card {
+        padding: 14px;
+    }
+
+    h2 {
+        font-size: 20px;
+    }
+
+    table {
+        min-width: 650px;
+    }
+
+    .icon-btn {
+        width: 100%;
+    }
+
+    .actions {
+        justify-content: stretch;
+    }
+
+}
+
+</style>
+
+{% endblock %}
+

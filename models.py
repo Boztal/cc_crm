@@ -1,4 +1,5 @@
 from flask_sqlalchemy import SQLAlchemy
+from datetime import datetime
 
 db = SQLAlchemy()
 
@@ -21,3 +22,112 @@ class Operation(db.Model):
     description = db.Column(db.String(255))
     date = db.Column(db.String(50))
     user = db.Column(db.String(100), nullable=False)
+
+
+
+#------------COMMERCIAL OFFER SYSTEM-------
+
+# ---------------- CATEGORY ----------------
+class Category(db.Model):
+    __tablename__ = 'categories'
+    
+    id = db.Column(db.Integer, primary_key=True)
+
+    category_name = db.Column(db.String(200), nullable=False)
+    
+    
+    products = db.relationship(
+        "Product",
+        backref="category",
+        lazy=True
+    )
+
+# ---------------- PRODUCTS ----------------
+
+class Product(db.Model):
+    __tablename__ = "product"
+
+    id = db.Column(db.Integer, primary_key=True)
+
+    name = db.Column(db.String(200), nullable=False)
+
+    price = db.Column(db.Float, nullable=False)
+
+    unit = db.Column(db.String(20), nullable=False)
+
+    category_id = db.Column(
+        db.Integer,
+        db.ForeignKey("categories.id"),
+        nullable=False
+    )
+
+
+#-------------------STOCK-------------------
+class Stock(db.Model):
+    __tablename__ = "stock"
+    
+    id = db.Column(db.Integer, primary_key=True)
+    
+    quantity = db.Column(db.Float, nullable=False)
+
+    product_id = db.Column(
+        db.Integer,
+        db.ForeignKey("product.id"),
+        nullable=False
+    )
+
+    product = db.relationship(
+        "Product",
+        backref="stock_items"
+    )
+
+# ---------------- COMMERCIAL OFFERS ----------------
+
+class CommercialOffer(db.Model):
+    __tablename__ = "commercial_offer"
+
+    id = db.Column(db.Integer, primary_key=True)
+
+    client = db.Column(db.String(200), nullable=False)
+
+    status = db.Column(db.String(50), default="new")   
+    
+    stock_deducted = db.Column(db.Boolean, default=False)
+
+
+
+# ---------------- OFFER ITEMS ----------------
+
+class CommercialOfferItem(db.Model):
+
+    id = db.Column(db.Integer, primary_key=True)
+
+    quantity = db.Column(db.Float, nullable=False)
+
+    # ---------- FOREIGN KEYS ----------
+
+    offer_id = db.Column(
+        db.Integer,
+        db.ForeignKey("commercial_offer.id"),
+        nullable=False
+    )
+
+    product_id = db.Column(
+        db.Integer,
+        db.ForeignKey("product.id"),
+        nullable=False
+    )
+
+    # ---------- RELATIONSHIPS ----------
+
+    product = db.relationship(
+        "Product",
+        backref="offer_items"
+    )
+
+    offer = db.relationship(
+        "CommercialOffer",
+        backref="items"
+    )
+
+  

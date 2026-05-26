@@ -1,0 +1,454 @@
+{% extends 'base.html' %}
+
+{% block content %}
+   <div class="actions-panel">
+
+        <a href="/new_offer" class="action-btn add-btn">
+            ➕ Создать КП
+        </a>
+
+
+        <a href="/stock" class="action-btn stock-btn">
+            📦 Склад
+        </a>
+        
+  
+
+    </div>
+<div class="layout">
+
+    <!-- 1. СПИСОК КП -->
+    <div class="panel list">
+        <h3>Список КП</h3>
+
+        <ul class="kp-list">
+
+    {% for offer in offers %}
+
+   <li class="kp-item {% if offer.status == 'paid' %}paid-offer{% endif %}"
+    onclick="selectKP('{{ offer.id }}')">
+
+        <div class="kp-title">
+            КП №{{ offer.id }}
+        </div>
+
+        <div class="kp-meta">
+            {{ offer.client }}
+        </div>
+
+    </li>
+
+    {% endfor %}
+
+</ul>
+    </div>
+
+    <!-- 2. ШАПКА -->
+    <div class="panel header" id="kpHeader">
+        Выберите КП
+    </div>
+
+    <!-- 3. СОДЕРЖИМОЕ -->
+    <div class="panel content" id="kpContent">
+        Содержимое появится здесь
+    </div>
+
+</div>
+<style>
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #f5f7fb;
+    font-family: Arial, sans-serif;
+}
+
+.offer-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+}
+
+.status-change-btn {
+    width: fit-content;
+    padding: 10px 14px;
+    border: none;
+    border-radius: 8px;
+    background: #e0f2fe;
+    color: #075985;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.status-change-btn:hover {
+    background: #bae6fd;
+}
+
+.status-badge.paid-badge {
+    background: #e8f7ee;
+    color: #166534;
+}
+
+.status-badge.new-badge {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.excel-offer-btn {
+    width: fit-content;
+    padding: 10px 14px;
+    border-radius: 8px;
+    background: #dcfce7;
+    color: #166534;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.excel-offer-btn:hover {
+    background: #bbf7d0;
+}
+
+/* PAGE */
+
+.kp-item.paid-offer {
+    background: #e8f7ee;
+    border-color: #a7e3b8;
+}
+
+.kp-item.paid-offer .kp-title {
+    color: #166534;
+}
+
+.kp-item.paid-offer .kp-meta {
+    color: #1d7a39;
+}
+
+.page-wrapper {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+/* ACTIONS */
+
+.actions-panel {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+
+.action-btn {
+    text-decoration: none;
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    transition: 0.2s;
+    border: none;
+}
+
+.add-btn {
+    background: #111827;
+    color: white;
+}
+
+.add-btn:hover {
+    background: black;
+}
+
+.stock-btn {
+    background: #eaf7ee;
+    color: #1d7a39;
+}
+
+.stock-btn:hover {
+    background: #dff1e5;
+}
+
+/* GRID */
+
+.layout {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    grid-template-rows: auto 1fr;
+    gap: 20px;
+    min-height: calc(100vh - 120px);
+}
+
+/* PANELS */
+
+.panel {
+    background: white;
+    border-radius: 14px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    padding: 20px;
+}
+
+/* LIST */
+
+.list {
+    grid-row: 1 / span 2;
+    overflow-y: auto;
+}
+
+.list h3 {
+    margin-top: 0;
+    margin-bottom: 18px;
+    font-size: 18px;
+}
+
+/* KP ITEMS */
+
+.kp-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.kp-item {
+    padding: 14px;
+    border: 1px solid #ececec;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: 0.2s;
+    background: #fafafa;
+}
+
+.kp-item:hover {
+    background: #f1f4f9;
+    border-color: #d8dee8;
+}
+
+.kp-title {
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+.kp-meta {
+    font-size: 13px;
+    color: #666;
+}
+
+/* HEADER */
+
+.header {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 8px;
+
+    min-height: 120px;
+}
+.header h3 {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 700;
+}
+.header p {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 400;
+    color: #555;
+}
+
+/* CONTENT */
+
+.content {
+    min-height: 400px;
+    overflow: auto;
+    line-height: 1.6;
+}
+
+/* MOBILE */
+
+@media (max-width: 900px) {
+
+    .page-wrapper {
+        padding: 10px;
+    }
+
+    .layout {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto;
+    }
+
+    .list {
+        grid-row: auto;
+    }
+
+    .header {
+        font-size: 20px;
+        min-height: auto;
+    }
+
+    .actions-panel {
+        flex-direction: column;
+    }
+
+    .action-btn {
+        width: 100%;
+        text-align: center;
+    }
+
+    .status-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.status-badge {
+    background: #e8f7ee;
+    color: #1d7a39;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.offer-id {
+    color: #666;
+    font-size: 14px;
+}
+
+}
+.offer-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.offer-table th,
+.offer-table td {
+    padding: 10px;
+    border-bottom: 1px solid #e5e7eb;
+    text-align: left;
+}
+
+.offer-table th {
+    background: #f9fafb;
+    font-weight: 600;
+}
+
+.offer-table tfoot td {
+    background: #f9fafb;
+}
+
+.delete-offer-btn {
+    width: fit-content;
+    padding: 10px 14px;
+    border: none;
+    border-radius: 8px;
+    background: #fee2e2;
+    color: #991b1b;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.delete-offer-btn:hover {
+    background: #fecaca;
+}
+</style>
+
+<script>
+const offersData = {{ offers_data | tojson }};
+
+function selectKP(id) {
+
+    const offer = offersData[id];
+
+    const statusButtonText = offer.status_code === "paid"
+        ? "Сделать не оплаченным"
+        : "Отметить оплаченным";
+
+    document.getElementById("kpHeader").innerHTML = `
+        <h3>${offer.client}</h3>
+
+        <div class="status-row">
+            <span class="status-badge ${offer.status_code === "paid" ? "paid-badge" : "new-badge"}">
+                ${offer.status}
+            </span>
+            <span class="offer-id">КП №${offer.id}</span>
+        </div>
+
+        <div class="offer-actions">
+                <a href="/export_offer_excel/${offer.id}" class="excel-offer-btn">
+                    Печать в Excel
+                </a>
+            <form action="/update_offer_status/${offer.id}" method="POST">
+                <button type="submit" class="status-change-btn">
+                    ${statusButtonText}
+                </button>
+            </form>
+
+            <form action="/delete_offer/${offer.id}" method="POST"
+                  onsubmit="return confirm('Удалить КП №${offer.id}?')">
+                <button type="submit" class="delete-offer-btn">
+                    Удалить КП
+                </button>
+            </form>
+        </div>
+    `;
+
+    let rows = "";
+
+    let grandTotal = 0;
+
+    offer.items.forEach(item => {
+        grandTotal += item.total;
+
+        rows += `
+            <tr>
+                <td>${item.name}</td>
+                <td>${item.quantity}</td>
+                <td>${item.unit}</td>
+                <td>${item.price}</td>
+                <td>${item.total}</td>
+            </tr>
+        `;
+    });
+
+    if (offer.items.length === 0) {
+        document.getElementById("kpContent").innerHTML = `
+            <p>В этом КП пока нет товаров.</p>
+        `;
+        return;
+    }
+
+    document.getElementById("kpContent").innerHTML = `
+        <table class="offer-table">
+            <thead>
+                <tr>
+                    <th>Товар</th>
+                    <th>Кол-во</th>
+                    <th>Ед.</th>
+                    <th>Цена</th>
+                    <th>Сумма</th>
+                </tr>
+            </thead>
+            <tbody>
+                ${rows}
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="4"><b>Итого</b></td>
+                    <td><b>${grandTotal}</b></td>
+                </tr>
+            </tfoot>
+        </table>
+    `;
+}
+
+</script>
+
+{% endblock %}
+

@@ -1,7 +1,12 @@
-from flask import Flask, render_template, request, redirect, session, flash
+from flask import Flask, render_template, request, redirect, session, flash, send_file
 from datetime import datetime
+from models import CommercialOffer, CommercialOfferItem, db, User, Operation, Product, Category, Stock
+from io import BytesIO
+from openpyxl import Workbook
+from openpyxl.styles import Font, PatternFill, Alignment
+from uuid import uuid4
+from sqlalchemy.orm import joinedload
 
-from models import db, User, Operation
 
 app = Flask(__name__)
 
@@ -51,7 +56,6 @@ def add():
     if "user" not in session:
         return redirect("/")
     user_name = {"maxat_cell": "Шайдоллин М.К.", "ereke_cell": "Токтаров Е.Н."}
-    operation_type = {"income": "Приход", "ereke_cell": "expense"}
     if request.method == "POST":
         amount = float(request.form.get("amount"))
         op_type = request.form.get("op_type")
@@ -155,7 +159,6 @@ def report():
 
     all_ops = Operation.query.all()
    
-
     for op in all_ops:
         if op.op_type == "income":
             income += op.amount
@@ -171,6 +174,550 @@ def report():
     )
 
 
+#--------------Commercial offer System-------------------
+
+@app.route("/items", methods=["GET", "POST"])
+def item_page():
+    if "user" not in session:
+        return redirect("/")
+    items = Product.query.all()
+    editCategories = Category.query.all()
+
+    return render_template(
+        "items.html",
+        items=items,
+        editCategories=editCategories
+    )
+
+@app.route("/add_item", methods=["GET", "POST"])
+def add_item():
+    category_id = None
+    categories = Category.query.all()
+    
+    if "user" not in session:
+        return redirect("/")
+    if request.method == "POST":
+        item_name = request.form.get("item_name")
+        unit = request.form.get("unit")
+        cost = float(request.form.get("cost"))
+        category_id = request.form.get("category")
+        
+        itm = Product(
+            name=item_name,
+            unit=unit,
+            price=cost,
+            category_id=category_id
+            
+        )
+
+        db.session.add(itm)
+        db.session.commit()
+
+        flash("Product added")
+
+    return render_template("add_item.html", categories=categories, category_id=category_id)
+
+#---------------- EDIT ITEM ----------------
+
+#---------------- EDIT ITEM ----------------
+
+@app.route("/edit_item", methods=["GET","POST"])
+def edit_item():
+
+    if "user" not in session:
+        return redirect("/")
+
+    item_id = request.form.get("item_id")
+
+    item = Product.query.get(item_id)
+
+    editCategories = Category.query.all()
+
+    return render_template(
+        "edit_item.html",
+        item=item,
+        editCategories=editCategories
+    )
+
+
+@app.route("/update_item", methods=["POST"])
+def update_item():
+
+    if "user" not in session:
+        return redirect("/")
+
+    item_id = request.form.get("item_id")
+    item = Product.query.get(item_id)
+
+    item.name = request.form.get("item_name")
+    item.unit = request.form.get("unit")
+    item.price = float(request.form.get("cost"))
+    item.category_id = request.form.get("category")
+
+    db.session.commit()
+
+    flash("Product updated")
+
+    return redirect("/items")
+
+#---------------- DELETE ITEM ----------------
+
+@app.route("/delete_item", methods=["POST"])
+def delete_item():
+    if "user" not in session:
+        return redirect("/")
+    
+    op_id = request.form.get("item_id")
+
+    item = Product.query.get(op_id)
+    if item:
+        db.session.delete(item)
+        db.session.commit()
+
+    flash("Deleted")
+    return redirect("/items")
+
+
+@app.route("/stock", methods=["GET", "POST"])
+def stock_page():
+    if "user" not in session:
+        return redirect("/")
+
+    if request.method == "POST":
+        product_id = request.form.get("product_id")
+        quantity = float(request.form.get("quantity"))
+
+        stock_item = Stock.query.filter_by(product_id=product_id).first()
+
+        if stock_item:
+            stock_item.quantity += quantity
+        else:
+            stock_item = Stock(
+                product_id=product_id,
+                quantity=quantity
+            )
+            db.session.add(stock_item)
+
+        db.session.commit()
+        flash("Товар добавлен на склад")
+
+        return redirect("/stock")
+
+    products = Product.query.all()
+    stock_items = Stock.query.all()
+
+    return render_template(
+        "stock.html",
+        products=products,
+        stock_items=stock_items
+    )
+
+@app.route("/add_category", methods=['GET', 'POST'])
+def add_category():
+    if "user" not in session:
+        return redirect("/")
+    if request.method == "POST":
+        category = request.form.get("category")
+       
+
+        categ = Category(
+            category_name=category,
+
+            
+        )
+
+        db.session.add(categ)
+        db.session.commit()
+
+        flash("Category added")
+
+    return render_template("add_categories.html")
+
+@app.route("/new_offer", methods=["GET", "POST"])
+def new_offer():
+
+    if "user" not in session:
+        return redirect("/")
+
+    offer_items = session.get("offer_items", [])
+
+    if isinstance(offer_items, dict):
+        offer_items = []
+
+    product_ids = [item["product_id"] for item in offer_items]
+
+    products = {}
+
+    if product_ids:
+        products = {
+            product.id: product
+            for product in Product.query.filter(Product.id.in_(product_ids)).all()
+        }
+
+    items_for_offer = []
+    grand_total = 0
+
+    for item in offer_items:
+        product = products.get(item["product_id"])
+
+        if not product:
+            continue
+
+        qty = float(item["qty"])
+        total = product.price * qty
+        grand_total += total
+
+        items_for_offer.append({
+            "row_id": item["row_id"],
+            "product_id": product.id,
+            "name": product.name,
+            "unit": product.unit,
+            "price": product.price,
+            "qty": qty,
+            "total": total
+        })
+
+    return render_template(
+        "new_offer.html",
+        items_for_offer=items_for_offer,
+        grand_total=grand_total
+    )
+
+
+@app.route("/chose_item", methods=["GET", "POST"])
+def chose_item():
+    if "user" not in session:
+        return redirect("/")
+
+    items = Product.query.all()
+    editCategories = Category.query.all()
+
+    return render_template(
+        "chose_item.html",
+        items=items,
+        editCategories=editCategories
+    )
+
+@app.route("/finish_offer", methods=["POST"])
+def finish_offer():
+
+    if "user" not in session:
+        return redirect("/")
+
+    offer_items = session.get("offer_items", [])
+
+    if isinstance(offer_items, dict):
+        offer_items = []
+
+    for key, value in request.form.items():
+
+        if not key.startswith("qty_"):
+            continue
+
+        if not value or value.strip() == "":
+            continue
+
+        try:
+            qty = float(value)
+        except ValueError:
+            continue
+
+        if qty <= 0:
+            continue
+
+        product_id = key.replace("qty_", "")
+
+        offer_items.append({
+            "row_id": uuid4().hex,
+            "product_id": int(product_id),
+            "qty": qty
+        })
+
+    session["offer_items"] = offer_items
+    session.modified = True
+
+    return redirect("/new_offer")
+
+@app.route("/remove_offer_item/<row_id>", methods=["POST"])
+def remove_offer_item(row_id):
+
+    if "user" not in session:
+        return redirect("/")
+
+    offer_items = session.get("offer_items", [])
+
+    offer_items = [
+        item for item in offer_items
+        if item["row_id"] != row_id
+    ]
+
+    session["offer_items"] = offer_items
+    session.modified = True
+
+    return redirect("/new_offer")
+
+
+@app.route("/create_offer", methods=["POST"])
+def create_offer():
+
+    if "user" not in session:
+        return redirect("/")
+
+    client_name = request.form.get("client")
+    status = request.form.get("status") or "new"
+
+    # создаём КП
+    offer = CommercialOffer(
+        client=client_name,
+        status=status
+    )
+
+    db.session.add(offer)
+    db.session.commit()
+
+    # теперь offer.id уже существует
+
+    for key, value in request.form.items():
+
+        if not key.startswith("qty_"):
+            continue
+
+        if not value.strip():
+            continue
+
+        qty = float(value)
+
+        if qty <= 0:
+            continue
+
+        row_id = key.replace("qty_", "")
+        product_id = request.form.get(f"product_id_{row_id}")
+
+        if not product_id:
+            continue
+
+        offer_item = CommercialOfferItem(
+            offer_id=offer.id,
+            product_id=int(product_id),
+            quantity=qty
+        )
+
+        db.session.add(offer_item)
+
+    db.session.commit()
+
+    # очищаем session
+    session.pop("offer_items", None)
+
+    flash("Commercial offer created successfully!")
+
+    return redirect("/new_offer")
+
+
+@app.route("/offers")
+def offers_page():
+    if "user" not in session:
+        return redirect("/")
+
+    stat = {"paid": "Оплачено", "new": "Не оплачено"}
+
+    offers = CommercialOffer.query.options(
+        joinedload(CommercialOffer.items).joinedload(CommercialOfferItem.product)
+    ).order_by(CommercialOffer.id.desc()).all()
+
+    offers_data = {}
+
+    for offer in offers:
+        status_code = offer.status or "new"
+
+        offers_data[offer.id] = {
+            "id": offer.id,
+            "client": offer.client,
+            "status": stat.get(status_code, "Не оплачено"),
+            "status_code": status_code,
+            "items": []
+        }
+
+        for item in offer.items:
+            product = item.product
+
+            if not product:
+                continue
+
+            price = float(product.price)
+            quantity = float(item.quantity)
+
+            offers_data[offer.id]["items"].append({
+                "name": product.name,
+                "unit": product.unit,
+                "price": price,
+                "quantity": quantity,
+                "total": price * quantity
+            })
+
+    return render_template(
+        "offers.html",
+        offers=offers,
+        offers_data=offers_data,
+        status_labels=stat
+    )
+
+@app.route("/export_offer_excel/<int:offer_id>")
+def export_offer_excel(offer_id):
+    if "user" not in session:
+        return redirect("/")
+
+    offer = CommercialOffer.query.get_or_404(offer_id)
+
+    offer_items = CommercialOfferItem.query.filter_by(
+        offer_id=offer.id
+    ).all()
+
+    product_ids = [item.product_id for item in offer_items]
+
+    products = {}
+    if product_ids:
+        products = {
+            product.id: product
+            for product in Product.query.filter(Product.id.in_(product_ids)).all()
+        }
+
+    wb = Workbook()
+    ws = wb.active
+    ws.title = f"KP_{offer.id}"
+
+    ws.merge_cells("A1:E1")
+    ws["A1"] = f"ТОО Cell Constructions. Коммерческое предложение №{offer.id}"
+    ws["A1"].font = Font(size=16, bold=True)
+    ws["A1"].alignment = Alignment(horizontal="center")
+
+    ws["A3"] = "Клиент:"
+    ws["B3"] = offer.client
+
+    ws["A4"] = "Статус:"
+    ws["B4"] = "Оплачено" if offer.status == "paid" else "Не оплачено"
+
+    headers = ["Товар", "Кол-во", "Ед.", "Цена", "Сумма"]
+    ws.append([])
+    ws.append(headers)
+
+    header_row = 6
+    for cell in ws[header_row]:
+        cell.font = Font(bold=True, color="FFFFFF")
+        cell.fill = PatternFill("solid", fgColor="111827")
+        cell.alignment = Alignment(horizontal="center")
+
+    row_num = 7
+    grand_total = 0
+
+    for offer_item in offer_items:
+        product = products.get(offer_item.product_id)
+
+        if not product:
+            continue
+
+        quantity = float(offer_item.quantity)
+        price = float(product.price)
+        total = quantity * price
+        grand_total += total
+
+        ws.append([
+            product.name,
+            quantity,
+            product.unit,
+            price,
+            total
+        ])
+
+        row_num += 1
+
+    ws.append(["", "", "", "Итого:", grand_total])
+
+    total_row = row_num
+    ws[f"D{total_row}"].font = Font(bold=True)
+    ws[f"E{total_row}"].font = Font(bold=True)
+
+    ws.column_dimensions["A"].width = 35
+    ws.column_dimensions["B"].width = 12
+    ws.column_dimensions["C"].width = 12
+    ws.column_dimensions["D"].width = 15
+    ws.column_dimensions["E"].width = 15
+
+    for row in ws.iter_rows(min_row=7, max_row=total_row):
+        for cell in row:
+            cell.alignment = Alignment(vertical="center")
+
+    for row in ws.iter_rows(min_row=7, max_row=total_row, min_col=4, max_col=5):
+        for cell in row:
+            cell.number_format = '#,##0.00'
+
+    file_stream = BytesIO()
+    wb.save(file_stream)
+    file_stream.seek(0)
+
+    file_name = f"KP_{offer.id}_{offer.client}.xlsx"
+    file_name = file_name.replace("/", "_").replace("\\", "_")
+
+    return send_file(
+        file_stream,
+        as_attachment=True,
+        download_name=file_name,
+        mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    )
+
+@app.route("/delete_offer/<int:offer_id>", methods=["POST"])
+def delete_offer(offer_id):
+    if "user" not in session:
+        return redirect("/")
+
+    offer = CommercialOffer.query.get_or_404(offer_id)
+
+    CommercialOfferItem.query.filter_by(offer_id=offer.id).delete()
+
+    db.session.delete(offer)
+    db.session.commit()
+
+    flash("Commercial offer deleted")
+
+    return redirect("/offers")
+
+def deduct_stock_for_offer(offer):
+    offer_items = CommercialOfferItem.query.filter_by(
+        offer_id=offer.id
+    ).all()
+
+    for item in offer_items:
+        stock_item = Stock.query.filter_by(
+            product_id=item.product_id
+        ).first()
+
+        if not stock_item:
+            continue
+
+        stock_item.quantity -= item.quantity
+
+
+@app.route("/update_offer_status/<int:offer_id>", methods=["POST"])
+def update_offer_status(offer_id):
+    if "user" not in session:
+        return redirect("/")
+
+    offer = CommercialOffer.query.get_or_404(offer_id)
+
+    if offer.status == "paid":
+        offer.status = "new"
+    else:
+        offer.status = "paid"
+
+        if not offer.stock_deducted:
+            deduct_stock_for_offer(offer)
+            offer.stock_deducted = True
+
+    db.session.commit()
+
+    flash("Offer status updated")
+
+    return redirect("/offers")
 # ---------------- LOGOUT ----------------
 @app.route("/logout")
 def logout():

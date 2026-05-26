@@ -1,0 +1,312 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="list-wrapper">
+
+    <h2>Перечень продукции ТОО "Cell Constructions"</h2>
+
+    <div class="actions-panel">
+
+        <a href="/add_item" class="action-btn add-btn">
+            ➕ Добавить товар
+        </a>
+
+        <a href="/offers" class="action-btn offer-btn">
+            📄 Коммерческие предложения
+        </a>
+
+        <a href="/stock" class="action-btn stock-btn">
+            📦 Склад
+        </a>
+
+        <a href="/add_category" class="action-btn stock-btn">
+            📚 Категории
+        </a>
+
+    </div>
+
+    <div class="table-card">
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Наименование</th>
+                    <th>Цена</th>
+                    <th>Ед. изм.</th>
+                    <th>Категория</th>
+                    <th></th>
+                    <th></th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in items %}
+                <tr>
+
+                    <td>{{ item.name }}</td>
+                    <td>{{ item.price }}</td>
+                    <td>{{ item.unit }}</td>
+                    <td>{{ item.category.category_name }}</td>
+
+                    <td>
+                        <form method="POST" action="/delete_item"
+                              onsubmit="return confirm('Удалить запись?')">
+                            <input type="hidden" name="item_id" value="{{ item.id }}">
+                            <button class="icon-btn">🗑</button>
+                        </form>
+                    </td>
+
+                    <td>
+                        <form method="POST" action="/edit_item"
+                              onsubmit="return confirm('Редактировать запись?')">
+                            <input type="hidden" name="item_id" value="{{ item.id }}">
+                            <button class="icon-btn">✏️</button>
+                        </form>
+
+                    </td>
+
+                </tr>
+                {% endfor %}
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+
+<style>
+/* =========================
+   PAGE LAYOUT
+========================= */
+
+.list-wrapper {
+    max-width: 1000px;
+    margin: 20px auto;
+    padding: 0 15px;
+}
+
+h2 {
+    font-size: 18px;
+    margin-bottom: 15px;
+    font-weight: 600;
+}
+
+/* =========================
+   ACTION PANEL
+========================= */
+
+.actions-panel {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+}
+
+.action-btn {
+    text-decoration: none;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    transition: 0.2s;
+    border: 1px solid transparent;
+}
+
+/* buttons */
+
+.add-btn {
+    background: #1f1f1f;
+    color: #fff;
+}
+.add-btn:hover { background: #000; }
+
+.offer-btn {
+    background: #eef3ff;
+    color: #3056d3;
+    border-color: #d6e2ff;
+}
+.offer-btn:hover { background: #dfe9ff; }
+
+.stock-btn {
+    background: #eefaf1;
+    color: #1e7e34;
+    border-color: #cfead6;
+}
+.stock-btn:hover { background: #dff5e5; }
+
+/* =========================
+   TABLE
+========================= */
+
+.table-card {
+    background: #fff;
+    border: 1px solid #e6e6e6;
+    border-radius: 10px;
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+thead {
+    background: #f5f6f8;
+}
+
+th, td {
+    padding: 10px;
+    text-align: left;
+    border-bottom: 1px solid #eee;
+}
+
+tr:hover {
+    background: #fafafa;
+}
+
+/* =========================
+   BUTTONS
+========================= */
+
+.icon-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 15px;
+}
+
+.icon-btn:hover {
+    opacity: 0.6;
+}
+
+/* =========================
+   MODAL (DIALOG)
+========================= */
+
+dialog {
+    border: none;
+    border-radius: 12px;
+    padding: 0;
+
+    width: 100%;
+    max-width: 420px;
+
+   
+
+    background: #fff;
+
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+
+    margin: auto;
+}
+
+dialog::backdrop {
+    background: rgba(0,0,0,0.35);
+}
+
+.modal-card {
+    padding: 20px;
+}
+
+.modal-title {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 16px;
+}
+
+/* =========================
+   FORM GROUP
+========================= */
+
+.group {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 12px;
+}
+
+.group label {
+    font-size: 13px;
+    margin-bottom: 6px;
+    color: #555;
+}
+
+.group input,
+.group select {
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 14px;
+    transition: 0.2s;
+}
+
+.group input:focus,
+.group select:focus {
+    outline: none;
+    border-color: #999;
+}
+
+/* =========================
+   MODAL ACTIONS
+========================= */
+
+.modal-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.modal-btn {
+    flex: 1;
+    padding: 10px;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+/* save */
+.save-btn {
+    background: #1f1f1f;
+    color: white;
+}
+.save-btn:hover {
+    background: #000;
+}
+
+/* cancel */
+.cancel-btn {
+    background: #f3f4f6;
+    color: #333;
+}
+.cancel-btn:hover {
+    background: #e5e7eb;
+}
+
+/* =========================
+   MOBILE
+========================= */
+
+@media (max-width: 700px) {
+
+    .actions-panel {
+        flex-direction: column;
+    }
+
+    .action-btn {
+        width: 100%;
+        text-align: center;
+    }
+
+    dialog {
+        width: calc(100% - 20px);
+    }
+}
+</style>
+
+{% endblock %}
+

@@ -1,0 +1,146 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="form-wrapper">
+    <div class="form-card">
+
+        <h2>Редактировать товар</h2>
+
+        <form method="POST" action="/update_item" >
+            <input type="hidden" name="item_id" value="{{ item.id }}">
+
+            <div class="group">
+                <label>Наименование</label>
+                <input type="text" name="item_name" value="{{ item.name }}" required>
+            </div>
+            
+            <div class="group">
+                <label>единица измерения</label>
+                <select name="unit"  required>
+                    <option value="шт" {% if item.unit == "шт" %}selected{% endif %}>шт</option>
+                    <option value="кг" {% if item.unit == "кг" %}selected{% endif %}>кг</option>
+                    <option value="м" {% if item.unit == "м" %}selected{% endif %}>м</option>
+                    <option value="рул" {% if item.unit == "рул" %}selected{% endif %}>рул</option>
+                </select>
+                
+            </div>
+            
+
+            <div class="group">
+                <label>Цена</label>
+                <input type="number" step="0.01" name="cost" placeholder="0.00" required value="{{ item.price }}">
+            </div>
+
+            <div class="group">
+                <label>Категория</label>
+                
+                <select name="category"  required>
+                    {% for ct in editCategories %}
+                    <option value="{{ ct.id }}" {% if ct.id == item.category_id %}selected{% endif %}>
+                        {{ ct.category_name }}
+                    </option>
+                      <p>{{ ct.category_name }}</p>
+                    {% endfor %}
+                </select>
+                
+            </div>
+            
+       
+
+            <button type="submit">Сохранить</button>
+
+        </form>
+
+    </div>
+    
+</div>
+
+
+
+<style>
+
+.form-card select {
+    width: 100%;
+    padding: 10px;
+
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: 14px;
+
+    background: white;
+
+    box-sizing: border-box;
+}
+.form-wrapper {
+    display: flex;
+    justify-content: center;
+    padding: 20px 0;
+}
+
+.form-card {
+    width: 420px;
+    background: #fff;
+    border: 1px solid #e6e6e6;
+    border-radius: 10px;
+    padding: 20px;
+}
+
+.form-card h2 {
+    font-size: 18px;
+    margin-bottom: 15px;
+    text-align: center;
+}
+
+.group {
+    margin-bottom: 12px;
+}
+
+.group label {
+    display: block;
+    font-size: 13px;
+    margin-bottom: 5px;
+    color: #333;
+}
+
+.form-card input,
+.form-card select {
+    width: 100%;
+    padding: 10px;
+
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: 14px;
+    overflow: visible;
+}
+
+.radio-group {
+    display: flex;
+    gap: 15px;
+    font-size: 14px;
+}
+
+.radio-group label {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+button {
+    width: 100%;
+    padding: 10px;
+    background: #1f1f1f;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: 0.2s;
+    margin-top: 10px;
+}
+
+button:hover {
+    background: #000;
+}
+</style>
+
+{% endblock %}
