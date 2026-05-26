@@ -7,6 +7,17 @@
     <h2>Выберите товары для КП</h2>
 
 </div>
+
+<div class="search-panel">
+    <label for="itemSearch">Поиск товара</label>
+    <input
+        type="text"
+        id="itemSearch"
+        placeholder="Введите название товара"
+        autocomplete="off"
+    >
+</div>
+
 <form method="POST" action="/finish_offer">
 
 <table>
@@ -23,7 +34,7 @@
     <tbody>
 
         {% for item in items %}
-        <tr>
+        <tr class="item-row" data-item-name="{{ item.name|lower }}">
             <td>{{ item.name }}</td>
             <td>{{ item.price }}</td>
             <td>{{ item.unit }}</td>
@@ -48,6 +59,25 @@
 </button>
 
 </form>
+
+<script>
+const itemSearch = document.getElementById("itemSearch");
+const itemRows = document.querySelectorAll(".item-row");
+
+itemSearch.addEventListener("input", function () {
+    const query = this.value.trim().toLowerCase();
+
+    itemRows.forEach(function (row) {
+        const itemName = row.dataset.itemName || "";
+
+        if (itemName.includes(query)) {
+            row.style.display = "";
+        } else {
+            row.style.display = "none";
+        }
+    });
+});
+</script>
 
 <style>
 
@@ -84,6 +114,40 @@ h2 {
     margin-top: 0;
     margin-bottom: 24px;
     font-size: 24px;
+}
+
+/* SEARCH */
+
+.search-panel {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 18px;
+    padding: 12px;
+    background: white;
+    border: 1px solid #e6e6e6;
+    border-radius: 10px;
+    flex-wrap: wrap;
+}
+
+.search-panel label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #444;
+}
+
+.search-panel input {
+    flex: 1;
+    min-width: 240px;
+    padding: 10px 12px;
+    border: 1px solid #dcdfe5;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+.search-panel input:focus {
+    outline: none;
+    border-color: #4b7cff;
 }
 
 /* TABLE */
