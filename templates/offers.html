@@ -36,6 +36,10 @@
             {{ offer.client }}
         </div>
 
+        <div class="kp-date">
+            {{ offer.created_at.strftime("%d.%m.%Y") if offer.created_at else "" }}
+        </div>
+
     </li>
 
     {% endfor %}
@@ -237,6 +241,12 @@ body {
     color: #666;
 }
 
+.kp-date {
+    margin-top: 4px;
+    font-size: 12px;
+    color: #888;
+}
+
 /* HEADER */
 
 .header {
@@ -378,6 +388,7 @@ function selectKP(id) {
                 ${offer.status}
             </span>
             <span class="offer-id">КП №${offer.id}</span>
+            <span class="offer-id">Дата: ${offer.created_at}</span>
         </div>
 
         <div class="offer-actions">

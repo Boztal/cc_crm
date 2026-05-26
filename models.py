@@ -90,6 +90,8 @@ class CommercialOffer(db.Model):
 
     client = db.Column(db.String(200), nullable=False)
 
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
     status = db.Column(db.String(50), default="new")   
     
     stock_deducted = db.Column(db.Boolean, default=False)

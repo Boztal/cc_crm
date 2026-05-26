@@ -5,6 +5,7 @@ from io import BytesIO
 from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill, Alignment
 from uuid import uuid4
+from sqlalchemy import text
 from sqlalchemy.orm import joinedload
 
 
@@ -20,6 +21,11 @@ db.init_app(app)
 # ---------------- CREATE TABLES ----------------
 with app.app_context():
     db.create_all()
+
+    db.session.execute(text(
+        "ALTER TABLE commercial_offer "
+        "ADD COLUMN IF NOT EXISTS created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP"
+    ))
 
     # if not User.query.filter_by(username="maxat_cell").first():
     #     db.session.add(User(username="maxat_cell", password="29Maxata83"))
@@ -180,13 +186,38 @@ def report():
 def item_page():
     if "user" not in session:
         return redirect("/")
-    items = Product.query.all()
-    editCategories = Category.query.all()
+
+    selected_category_id = request.args.get("category_id", type=int)
+    editCategories = Category.query.order_by(Category.category_name).all()
+
+    product_query = Product.query.options(joinedload(Product.category))
+
+    if selected_category_id:
+        product_query = product_query.filter(Product.category_id == selected_category_id)
+
+    items = product_query.order_by(Product.category_id, Product.name).all()
+
+    grouped_items = []
+    categories_by_id = {category.id: category for category in editCategories}
+
+    for item in items:
+        category = categories_by_id.get(item.category_id)
+
+        if not grouped_items or grouped_items[-1]["category_id"] != item.category_id:
+            grouped_items.append({
+                "category_id": item.category_id,
+                "category_name": category.category_name if category else "Без категории",
+                "items": []
+            })
+
+        grouped_items[-1]["items"].append(item)
 
     return render_template(
         "items.html",
         items=items,
-        editCategories=editCategories
+        grouped_items=grouped_items,
+        editCategories=editCategories,
+        selected_category_id=selected_category_id
     )
 
 @app.route("/add_item", methods=["GET", "POST"])
@@ -533,6 +564,7 @@ def offers_page():
         offers_data[offer.id] = {
             "id": offer.id,
             "client": offer.client,
+            "created_at": offer.created_at.strftime("%d.%m.%Y") if offer.created_at else "",
             "status": stat.get(status_code, "Не оплачено"),
             "status_code": status_code,
             "items": []
@@ -597,17 +629,20 @@ def export_offer_excel(offer_id):
     ws["A4"] = "Статус:"
     ws["B4"] = "Оплачено" if offer.status == "paid" else "Не оплачено"
 
+    ws["A5"] = "Дата:"
+    ws["B5"] = offer.created_at.strftime("%d.%m.%Y") if offer.created_at else ""
+
     headers = ["Товар", "Кол-во", "Ед.", "Цена", "Сумма"]
     ws.append([])
     ws.append(headers)
 
-    header_row = 6
+    header_row = 7
     for cell in ws[header_row]:
         cell.font = Font(bold=True, color="FFFFFF")
         cell.fill = PatternFill("solid", fgColor="111827")
         cell.alignment = Alignment(horizontal="center")
 
-    row_num = 7
+    row_num = 8
     grand_total = 0
 
     for offer_item in offer_items:

@@ -26,6 +26,25 @@
 
     </div>
 
+    <form method="GET" action="/items" class="filter-panel">
+        <label for="category_id">Категория</label>
+
+        <select name="category_id" id="category_id" onchange="this.form.submit()">
+            <option value="">Все категории</option>
+
+            {% for category in editCategories %}
+            <option value="{{ category.id }}"
+                    {% if selected_category_id == category.id %}selected{% endif %}>
+                {{ category.category_name }}
+            </option>
+            {% endfor %}
+        </select>
+
+        {% if selected_category_id %}
+        <a href="/items" class="reset-filter">Сбросить</a>
+        {% endif %}
+    </form>
+
     <div class="table-card">
 
         <table>
@@ -41,7 +60,12 @@
             </thead>
 
             <tbody>
-                {% for item in items %}
+                {% for group in grouped_items %}
+                <tr class="category-row">
+                    <td colspan="6">{{ group.category_name }}</td>
+                </tr>
+
+                {% for item in group["items"] %}
                 <tr>
 
                     <td>{{ item.name }}</td>
@@ -67,6 +91,7 @@
                     </td>
 
                 </tr>
+                {% endfor %}
                 {% endfor %}
             </tbody>
 
@@ -138,6 +163,47 @@ h2 {
 .stock-btn:hover { background: #dff5e5; }
 
 /* =========================
+   FILTERS
+========================= */
+
+.filter-panel {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 18px;
+    padding: 12px;
+    background: #fff;
+    border: 1px solid #e6e6e6;
+    border-radius: 10px;
+    flex-wrap: wrap;
+}
+
+.filter-panel label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #444;
+}
+
+.filter-panel select {
+    min-width: 220px;
+    padding: 9px 10px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+.reset-filter {
+    color: #3056d3;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.reset-filter:hover {
+    text-decoration: underline;
+}
+
+/* =========================
    TABLE
 ========================= */
 
@@ -166,6 +232,13 @@ th, td {
 
 tr:hover {
     background: #fafafa;
+}
+
+.category-row td {
+    background: #eef3ff;
+    color: #3056d3;
+    font-weight: 700;
+    font-size: 13px;
 }
 
 /* =========================
