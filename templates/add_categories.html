@@ -2,97 +2,174 @@
 
 {% block content %}
 
-<div class="form-wrapper">
+<div class="categories-page">
     <div class="form-card">
+        <h2>Категории</h2>
 
-        <h2>Новый товар</h2>
-
-        <form method="POST" action="/add_category">
-
-
+        <form method="POST" action="/add_category" class="add-category-form">
             <div class="group">
-                <label>Категория</label>
+                <label>Новая категория</label>
                 <input type="text" name="category" placeholder="Например: трубостойка" required>
             </div>
-            
-        
-                            
 
-            <button type="submit">Сохранить</button>
-
+            <button type="submit" class="save-btn">Добавить</button>
         </form>
+    </div>
 
+    <div class="table-card">
+        <table>
+            <thead>
+                <tr>
+                    <th>Категория</th>
+                    <th class="action-col"></th>
+                    <th class="action-col"></th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for category in categories %}
+                <tr>
+                    <td>
+                        <form id="update-category-{{ category.id }}"
+                              method="POST"
+                              action="/update_category/{{ category.id }}">
+                            <input type="text"
+                                   name="category_name"
+                                   value="{{ category.category_name }}"
+                                   required>
+                        </form>
+                    </td>
+
+                    <td>
+                        <button type="submit"
+                                form="update-category-{{ category.id }}"
+                                class="edit-btn">
+                            Сохранить
+                        </button>
+                    </td>
+
+                    <td>
+                        <form method="POST"
+                              action="/delete_category/{{ category.id }}"
+                              onsubmit="return confirm('Удалить категорию?')">
+                            <button type="submit" class="delete-btn">Удалить</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
     </div>
 </div>
 
 <style>
-.form-wrapper {
-    display: flex;
-    justify-content: center;
-    padding: 20px 0;
+.categories-page {
+    max-width: 900px;
+    margin: 20px auto;
+    padding: 0 15px;
 }
 
-.form-card {
-    width: 420px;
+.form-card,
+.table-card {
     background: #fff;
     border: 1px solid #e6e6e6;
     border-radius: 10px;
     padding: 20px;
+    margin-bottom: 18px;
 }
 
-.form-card h2 {
-    font-size: 18px;
-    margin-bottom: 15px;
-    text-align: center;
+h2 {
+    font-size: 20px;
+    margin: 0 0 16px;
+}
+
+.add-category-form {
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
 }
 
 .group {
-    margin-bottom: 12px;
+    flex: 1;
 }
 
 .group label {
     display: block;
     font-size: 13px;
-    margin-bottom: 5px;
+    margin-bottom: 6px;
     color: #333;
+    font-weight: 600;
 }
 
-.form-card input,
-.form-card select {
+input {
     width: 100%;
     padding: 10px;
-
     border: 1px solid #ddd;
     border-radius: 6px;
     font-size: 14px;
 }
 
-.radio-group {
-    display: flex;
-    gap: 15px;
-    font-size: 14px;
+table {
+    width: 100%;
+    border-collapse: collapse;
 }
 
-.radio-group label {
-    display: flex;
-    align-items: center;
-    gap: 5px;
+th,
+td {
+    padding: 10px;
+    border-bottom: 1px solid #eee;
+    text-align: left;
+}
+
+thead {
+    background: #f5f6f8;
+}
+
+.action-col {
+    width: 120px;
 }
 
 button {
-    width: 100%;
-    padding: 10px;
-    background: #1f1f1f;
-    color: #fff;
+    padding: 10px 12px;
     border: none;
-    border-radius: 6px;
+    border-radius: 7px;
+    font-weight: 600;
     cursor: pointer;
-    transition: 0.2s;
-    margin-top: 10px;
 }
 
-button:hover {
+.save-btn,
+.edit-btn {
+    background: #111827;
+    color: #fff;
+}
+
+.save-btn:hover,
+.edit-btn:hover {
     background: #000;
+}
+
+.delete-btn {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.delete-btn:hover {
+    background: #fecaca;
+}
+
+@media (max-width: 700px) {
+    .add-category-form {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .table-card {
+        overflow-x: auto;
+    }
+
+    table {
+        min-width: 620px;
+    }
 }
 </style>
 

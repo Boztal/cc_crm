@@ -361,14 +361,12 @@ def delete_stock(stock_id):
 def add_category():
     if "user" not in session:
         return redirect("/")
+
     if request.method == "POST":
         category = request.form.get("category")
-       
 
         categ = Category(
             category_name=category,
-
-            
         )
 
         db.session.add(categ)
@@ -376,7 +374,45 @@ def add_category():
 
         flash("Category added")
 
-    return render_template("add_categories.html")
+        return redirect("/add_category")
+
+    categories = Category.query.order_by(Category.category_name).all()
+
+    return render_template("add_categories.html", categories=categories)
+
+@app.route("/update_category/<int:category_id>", methods=["POST"])
+def update_category(category_id):
+    if "user" not in session:
+        return redirect("/")
+
+    category = Category.query.get_or_404(category_id)
+    category_name = request.form.get("category_name")
+
+    if category_name and category_name.strip():
+        category.category_name = category_name.strip()
+        db.session.commit()
+        flash("Category updated")
+
+    return redirect("/add_category")
+
+@app.route("/delete_category/<int:category_id>", methods=["POST"])
+def delete_category(category_id):
+    if "user" not in session:
+        return redirect("/")
+
+    category = Category.query.get_or_404(category_id)
+    products_count = Product.query.filter_by(category_id=category.id).count()
+
+    if products_count > 0:
+        flash("Category has products and cannot be deleted")
+        return redirect("/add_category")
+
+    db.session.delete(category)
+    db.session.commit()
+
+    flash("Category deleted")
+
+    return redirect("/add_category")
 
 @app.route("/new_offer", methods=["GET", "POST"])
 def new_offer():
