@@ -7,14 +7,28 @@ from openpyxl.styles import Font, PatternFill, Alignment
 from uuid import uuid4
 from sqlalchemy import text
 from sqlalchemy.orm import joinedload
+import os
 
 
 app = Flask(__name__)
 
 # ---------------- CONFIG ----------------
-app.config["SQLALCHEMY_DATABASE_URI"] = "postgresql://cc_db_8cge_user:DpY8FYuG7qSgvBo7Ec6LKe4iv2wGD76r@dpg-d81knj3rjlhs73fub82g-a.singapore-postgres.render.com/cc_db_8cge"
+database_url = os.environ.get("DATABASE_URL")
+secret_key = os.environ.get("SECRET_KEY")
+
+if not database_url:
+    raise RuntimeError("DATABASE_URL environment variable is not configured")
+
+if not secret_key:
+    raise RuntimeError("SECRET_KEY environment variable is not configured")
+
+# Some hosting providers still return the deprecated postgres:// prefix.
+if database_url.startswith("postgres://"):
+    database_url = database_url.replace("postgres://", "postgresql://", 1)
+
+app.config["SQLALCHEMY_DATABASE_URI"] = database_url
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
-app.secret_key = "secret123"
+app.secret_key = secret_key
 
 db.init_app(app)
 
