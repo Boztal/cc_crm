@@ -395,6 +395,10 @@ function selectKP(id) {
                 <a href="/export_offer_excel/${offer.id}" class="excel-offer-btn">
                     Печать в Excel
                 </a>
+            <a href="/edit_offer/${offer.id}" class="status-change-btn">
+                Редактировать
+            </a>
+
             <form action="/update_offer_status/${offer.id}" method="POST">
                 <button type="submit" class="status-change-btn">
                     ${statusButtonText}

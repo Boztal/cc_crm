@@ -91,7 +91,10 @@ def list_page():
     if "user" not in session:
         return redirect("/")
 
-    operations = Operation.query.all()
+    operations = Operation.query.order_by(
+        Operation.date.desc(),
+        Operation.id.desc()
+    ).all()
     return render_template("list.html", operations=operations)
 
 
@@ -749,6 +752,123 @@ def export_offer_excel(offer_id):
         download_name=file_name,
         mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
     )
+
+@app.route("/edit_offer/<int:offer_id>", methods=["GET", "POST"])
+def edit_offer(offer_id):
+    if "user" not in session:
+        return redirect("/")
+
+    offer = CommercialOffer.query.options(
+        joinedload(CommercialOffer.items).joinedload(CommercialOfferItem.product)
+    ).filter_by(id=offer_id).first_or_404()
+
+    if request.method == "POST":
+        client = (request.form.get("client") or "").strip()
+        status = request.form.get("status")
+
+        if not client:
+            flash("Client name is required")
+            return redirect(f"/edit_offer/{offer.id}")
+
+        if status not in {"new", "paid"}:
+            status = "new"
+
+        updated_quantities = {}
+        removed_item_ids = set()
+
+        for item in offer.items:
+            if request.form.get(f"remove_{item.id}"):
+                removed_item_ids.add(item.id)
+                continue
+
+            try:
+                quantity = float(request.form.get(f"qty_{item.id}", ""))
+            except (TypeError, ValueError):
+                flash("Quantity must be a number")
+                return redirect(f"/edit_offer/{offer.id}")
+
+            if quantity <= 0:
+                flash("Quantity must be greater than zero")
+                return redirect(f"/edit_offer/{offer.id}")
+
+            updated_quantities[item.id] = quantity
+
+        new_product_id = request.form.get("new_product_id", type=int)
+        new_quantity_raw = (request.form.get("new_quantity") or "").strip()
+        new_quantity = None
+
+        if new_product_id or new_quantity_raw:
+            try:
+                new_quantity = float(new_quantity_raw)
+            except (TypeError, ValueError):
+                flash("Select a product and enter a valid quantity")
+                return redirect(f"/edit_offer/{offer.id}")
+
+            if not new_product_id or new_quantity <= 0:
+                flash("Select a product and enter a quantity greater than zero")
+                return redirect(f"/edit_offer/{offer.id}")
+
+            if not db.session.get(Product, new_product_id):
+                flash("Product not found")
+                return redirect(f"/edit_offer/{offer.id}")
+
+        # Keep stock synchronized when this offer has already been deducted.
+        if offer.stock_deducted:
+            for item in list(offer.items):
+                stock_item = Stock.query.filter_by(product_id=item.product_id).first()
+                if not stock_item:
+                    continue
+
+                if item.id in removed_item_ids:
+                    stock_item.quantity += item.quantity
+                else:
+                    stock_item.quantity -= updated_quantities[item.id] - item.quantity
+
+        for item in list(offer.items):
+            if item.id in removed_item_ids:
+                db.session.delete(item)
+            else:
+                item.quantity = updated_quantities[item.id]
+
+        if new_product_id and new_quantity is not None:
+            existing_item = next(
+                (
+                    item for item in offer.items
+                    if item.id not in removed_item_ids
+                    and item.product_id == new_product_id
+                ),
+                None
+            )
+
+            if existing_item:
+                existing_item.quantity += new_quantity
+            else:
+                db.session.add(CommercialOfferItem(
+                    offer_id=offer.id,
+                    product_id=new_product_id,
+                    quantity=new_quantity
+                ))
+
+            if offer.stock_deducted:
+                stock_item = Stock.query.filter_by(product_id=new_product_id).first()
+                if stock_item:
+                    stock_item.quantity -= new_quantity
+
+        offer.client = client
+        offer.status = status
+        db.session.flush()
+
+        if status == "paid" and not offer.stock_deducted:
+            deduct_stock_for_offer(offer)
+            offer.stock_deducted = True
+
+        db.session.commit()
+        flash("Commercial offer updated")
+        return redirect("/offers")
+
+    products = Product.query.order_by(Product.name).all()
+    return render_template("edit_offer.html", offer=offer, products=products)
+
 
 @app.route("/delete_offer/<int:offer_id>", methods=["POST"])
 def delete_offer(offer_id):
