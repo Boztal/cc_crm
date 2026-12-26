@@ -1,14 +1,14 @@
 {% extends 'catalog_base.html' %}
 
-{% block title %}Корзина{% endblock %}
+{% block title %}{{ _('Корзина') }}{% endblock %}
 
 {% block content %}
 <div class="page-title">
     <div>
-        <p>ВАШ ЗАКАЗ</p>
-        <h1>Корзина</h1>
+        <p>{{ _('ВАШ ЗАКАЗ') }}</p>
+        <h1>{{ _('Корзина') }}</h1>
     </div>
-    <a href="{{ url_for('public_catalog') }}" class="secondary-btn">Продолжить покупки</a>
+    <a href="{{ url_for('public_catalog') }}" class="secondary-btn">{{ _('Продолжить покупки') }}</a>
 </div>
 
 {% if items %}
@@ -17,11 +17,11 @@
         {% for item in items %}
         <div class="cart-row">
             <div class="product-info">
-                <h2>{{ item.product.name }}</h2>
-                <span>{{ "{:,.2f}".format(item.product.price).replace(",", " ") }} ₸ / {{ item.product.unit }}</span>
+                <h2>{{ product_name(item.product) }}</h2>
+                <span>{{ "{:,.2f}".format(item.product.price).replace(",", " ") }} ₸ / {{ unit_name(item.product.unit) }}</span>
             </div>
             <label>
-                Количество
+                {{ _('Количество') }}
                 <input type="number" name="quantity_{{ item.product.id }}"
                        value="{{ item.quantity }}" min="0" step="0.01">
             </label>
@@ -30,25 +30,25 @@
                 type="submit"
                 formaction="{{ url_for('remove_from_public_cart', product_id=item.product.id) }}"
                 class="danger-btn"
-            >Удалить</button>
+            >{{ _('Удалить') }}</button>
         </div>
         {% endfor %}
     </div>
 
     <div class="cart-footer">
-        <button type="submit" class="secondary-btn">Обновить корзину</button>
+        <button type="submit" class="secondary-btn">{{ _('Обновить корзину') }}</button>
         <div class="checkout-box">
-            <span>Итого</span>
+            <span>{{ _('Итого') }}</span>
             <strong>{{ "{:,.2f}".format(grand_total).replace(",", " ") }} ₸</strong>
-            <a href="{{ url_for('public_checkout') }}" class="primary-btn">Перейти к оформлению</a>
+            <a href="{{ url_for('public_checkout') }}" class="primary-btn">{{ _('Перейти к оформлению') }}</a>
         </div>
     </div>
 </form>
 {% else %}
 <div class="empty-cart">
-    <h2>Корзина пока пуста</h2>
-    <p>Добавьте необходимые товары из каталога.</p>
-    <a href="{{ url_for('public_catalog') }}" class="primary-btn">Открыть каталог</a>
+    <h2>{{ _('Корзина пока пуста') }}</h2>
+    <p>{{ _('Добавьте необходимые товары из каталога.') }}</p>
+    <a href="{{ url_for('public_catalog') }}" class="primary-btn">{{ _('Открыть каталог') }}</a>
 </div>
 {% endif %}
 

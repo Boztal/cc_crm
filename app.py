@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, redirect, session, flash, send_file, url_for, jsonify
+from flask import Flask, render_template, request, redirect, session, flash as flask_flash, send_file, url_for, jsonify
 from datetime import datetime
 from models import CommercialOffer, CommercialOfferItem, db, User, Operation, Product, Category, Stock
 from io import BytesIO
@@ -9,6 +9,8 @@ from sqlalchemy import text
 from sqlalchemy.orm import joinedload
 import os
 import math
+from urllib.parse import urlsplit
+from translations import KAZAKH, UNITS_KK
 
 
 app = Flask(__name__)
@@ -42,11 +44,62 @@ if database_url.startswith("postgresql://"):
 app.config["SQLALCHEMY_ENGINE_OPTIONS"] = engine_options
 app.secret_key = secret_key
 
+
+def current_language():
+    language = session.get("language", "ru")
+    return language if language in ("ru", "kk") else "ru"
+
+
+def translate(message):
+    return KAZAKH.get(message, message) if current_language() == "kk" else message
+
+
+def product_name(product):
+    return (product.name_kk or product.name) if current_language() == "kk" else product.name
+
+
+def category_name(category):
+    return (category.category_name_kk or category.category_name) if current_language() == "kk" else category.category_name
+
+
+def unit_name(unit):
+    return UNITS_KK.get(unit, unit) if current_language() == "kk" else unit
+
+
+def flash(message, *args, **kwargs):
+    return flask_flash(translate(message), *args, **kwargs)
+
+
+@app.context_processor
+def language_helpers():
+    return {
+        "_": translate,
+        "language": current_language(),
+        "interface_translations": KAZAKH if current_language() == "kk" else {},
+        "product_name": product_name,
+        "category_name": category_name,
+        "unit_name": unit_name,
+    }
+
+
+@app.route("/language/<lang>", methods=["POST"])
+def set_language(lang):
+    if lang in ("ru", "kk"):
+        session["language"] = lang
+    target = request.form.get("next", "/")
+    parsed = urlsplit(target)
+    if not target.startswith("/") or target.startswith("//") or "\\" in target or parsed.scheme or parsed.netloc:
+        target = "/"
+    return redirect(target)
+
 db.init_app(app)
 
 # ---------------- CREATE TABLES ----------------
 with app.app_context():
     db.create_all()
+
+    db.session.execute(text("ALTER TABLE product ADD COLUMN IF NOT EXISTS name_kk VARCHAR(200)"))
+    db.session.execute(text("ALTER TABLE categories ADD COLUMN IF NOT EXISTS category_name_kk VARCHAR(200)"))
 
     db.session.execute(text(
         "ALTER TABLE commercial_offer "
@@ -147,16 +200,6 @@ def get_store_cart_items():
     return items, grand_total
 
 
-def product_availability(product):
-    quantity = sum(float(item.quantity) for item in product.stock_items)
-
-    if quantity <= 0:
-        return {"code": "order", "label": "Под заказ"}
-    if quantity <= 5:
-        return {"code": "low", "label": "Осталось мало"}
-    return {"code": "available", "label": "В наличии"}
-
-
 @app.context_processor
 def inject_manager_notifications():
     if "user" not in session:
@@ -175,8 +218,7 @@ def public_catalog():
     category_id = request.args.get("category_id", type=int)
 
     product_query = Product.query.options(
-        joinedload(Product.category),
-        joinedload(Product.stock_items)
+        joinedload(Product.category)
     )
 
     products = product_query.join(Category).order_by(
@@ -184,7 +226,7 @@ def public_catalog():
         Product.name
     ).all()
     product_cards = [
-        {"product": product, "availability": product_availability(product)}
+        {"product": product}
         for product in products
     ]
     categories = Category.query.order_by(Category.category_name).all()
@@ -376,7 +418,9 @@ def login():
         user = User.query.filter_by(username=username).first()
 
         if user and user.password == password:
+            language = current_language()
             session.clear()
+            session["language"] = language
             session["user"] = user.username
             return redirect("/list")
         else:
@@ -539,7 +583,7 @@ def item_page():
         if not grouped_items or grouped_items[-1]["category_id"] != item.category_id:
             grouped_items.append({
                 "category_id": item.category_id,
-                "category_name": category.category_name if category else "Без категории",
+                "category_name": category_name(category) if category else translate("Без категории"),
                 "items": []
             })
 
@@ -569,6 +613,7 @@ def add_item():
         
         itm = Product(
             name=item_name,
+            name_kk=(request.form.get("item_name_kk") or "").strip() or None,
             unit=unit,
             price=cost,
             category_id=category_id
@@ -615,6 +660,7 @@ def update_item():
     item = Product.query.get(item_id)
 
     item.name = request.form.get("item_name")
+    item.name_kk = (request.form.get("item_name_kk") or "").strip() or None
     item.unit = request.form.get("unit")
     item.price = float(request.form.get("cost"))
     item.category_id = request.form.get("category")
@@ -701,6 +747,7 @@ def add_category():
 
         categ = Category(
             category_name=category,
+            category_name_kk=(request.form.get("category_name_kk") or "").strip() or None,
         )
 
         db.session.add(categ)
@@ -724,6 +771,7 @@ def update_category(category_id):
 
     if category_name and category_name.strip():
         category.category_name = category_name.strip()
+        category.category_name_kk = (request.form.get("category_name_kk") or "").strip() or None
         db.session.commit()
         flash("Category updated")
 
@@ -785,8 +833,8 @@ def new_offer():
         items_for_offer.append({
             "row_id": item["row_id"],
             "product_id": product.id,
-            "name": product.name,
-            "unit": product.unit,
+            "name": product_name(product),
+            "unit": unit_name(product.unit),
             "price": product.price,
             "qty": qty,
             "total": total
@@ -820,15 +868,18 @@ def product_search():
     page_size = 40
     products = Product.query.options(joinedload(Product.category))
     if query:
-        products = products.filter(Product.name.icontains(query, autoescape=True))
+        products = products.filter(
+            Product.name.icontains(query, autoescape=True)
+            | Product.name_kk.icontains(query, autoescape=True)
+        )
     rows = products.order_by(Product.name, Product.id).offset((page - 1) * page_size).limit(page_size + 1).all()
     return jsonify(
         items=[{
             "id": product.id,
-            "name": product.name,
+            "name": product_name(product),
             "price": product.price,
-            "unit": product.unit,
-            "category": product.category.category_name if product.category else "Без категории"
+            "unit": unit_name(product.unit),
+            "category": category_name(product.category) if product.category else translate("Без категории")
         } for product in rows[:page_size]],
         has_next=len(rows) > page_size
     )
@@ -977,7 +1028,7 @@ def offers_page():
             "id": offer.id,
             "client": offer.client,
             "created_at": offer.created_at.strftime("%d.%m.%Y") if offer.created_at else "",
-            "status": stat.get(status_code, "Не оплачено"),
+            "status": translate(stat.get(status_code, "Не оплачено")),
             "status_code": status_code,
             "source": offer.source or "manager",
             "manager_seen": bool(offer.manager_seen),
@@ -999,8 +1050,8 @@ def offers_page():
             quantity = float(item.quantity)
 
             offers_data[offer.id]["items"].append({
-                "name": item.product_name or product.name,
-                "unit": item.unit or product.unit,
+                "name": product_name(product) if product and (not item.product_name or item.product_name == product.name) else item.product_name,
+                "unit": unit_name(item.unit or product.unit),
                 "price": price,
                 "quantity": quantity,
                 "total": price * quantity
@@ -1045,20 +1096,21 @@ def create_offer_excel_response(offer):
     ws.title = f"KP_{offer.id}"
 
     ws.merge_cells("A1:E1")
-    ws["A1"] = f"ТОО Cell Constructions. Коммерческое предложение №{offer.id}"
+    company = translate("ТОО Cell Constructions")
+    ws["A1"] = f"{company}. {translate('Коммерческое предложение №')}{offer.id}"
     ws["A1"].font = Font(size=16, bold=True)
     ws["A1"].alignment = Alignment(horizontal="center")
 
-    ws["A3"] = "Клиент:"
+    ws["A3"] = translate("Клиент") + ":"
     ws["B3"] = offer.client
 
-    ws["A4"] = "Статус:"
-    ws["B4"] = "Оплачено" if offer.status == "paid" else "Не оплачено"
+    ws["A4"] = translate("Статус") + ":"
+    ws["B4"] = translate("Оплачено" if offer.status == "paid" else "Не оплачено")
 
-    ws["A5"] = "Дата:"
+    ws["A5"] = translate("Дата") + ":"
     ws["B5"] = offer.created_at.strftime("%d.%m.%Y") if offer.created_at else ""
 
-    headers = ["Товар", "Кол-во", "Ед.", "Цена", "Сумма"]
+    headers = [translate(key) for key in ("Товар", "Кол-во", "Ед.", "Цена", "Сумма")]
     ws.append([])
     ws.append(headers)
 
@@ -1083,13 +1135,15 @@ def create_offer_excel_response(offer):
             if offer_item.price is not None
             else product.price
         )
-        product_name = offer_item.product_name or product.name
-        unit = offer_item.unit or product.unit
+        display_name = offer_item.product_name or product.name
+        if product and display_name == product.name:
+            display_name = product_name(product)
+        unit = unit_name(offer_item.unit or product.unit)
         total = quantity * price
         grand_total += total
 
         ws.append([
-            product_name,
+            display_name,
             quantity,
             unit,
             price,
@@ -1098,7 +1152,7 @@ def create_offer_excel_response(offer):
 
         row_num += 1
 
-    ws.append(["", "", "", "Итого:", grand_total])
+    ws.append(["", "", "", translate("Итого:"), grand_total])
 
     total_row = row_num
     ws[f"D{total_row}"].font = Font(bold=True)
@@ -1398,7 +1452,9 @@ def update_offer_status(offer_id):
 # ---------------- LOGOUT ----------------
 @app.route("/logout")
 def logout():
+    language = current_language()
     session.clear()
+    session["language"] = language
     return redirect("/")
 
 

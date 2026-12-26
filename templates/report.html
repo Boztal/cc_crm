@@ -4,23 +4,23 @@
 
 <div class="report-wrapper">
 
-    <h2>Выписка</h2>
+    <h2>{{ _('Выписка') }}</h2>
 
     <!-- SUMMARY -->
     <div class="summary">
 
         <div class="summary-card income">
-            <h4>Доход</h4>
+            <h4>{{ _('Доход') }}</h4>
             <p>{{ cash_income }}</p>
         </div>
 
         <div class="summary-card expense">
-            <h4>Расход</h4>
+            <h4>{{ _('Расход') }}</h4>
             <p>{{ cash_expense }}</p>
         </div>
 
         <div class="summary-card balance">
-            <h4>Баланс</h4>
+            <h4>{{ _('Баланс') }}</h4>
             <p>{{ cash_status }}</p>
         </div>
 
@@ -29,25 +29,25 @@
     <!-- FILTER -->
     <div class="filter-card">
 
-        <h3>Фильтр по периоду</h3>
+        <h3>{{ _('Фильтр по периоду') }}</h3>
 
         <form method="post" action="/report">
 
             <div class="filter-row">
 
                 <div>
-                    <label>От</label>
+                    <label>{{ _('От') }}</label>
                     <input type="date" name="date_bef">
                 </div>
 
                 <div>
-                    <label>До</label>
+                    <label>{{ _('До') }}</label>
                     <input type="date" name="date_aft">
                 </div>
 
             </div>
 
-            <button type="submit">Показать</button>
+            <button type="submit">{{ _('Показать') }}</button>
 
         </form>
 
@@ -60,10 +60,10 @@
             <thead>
                 <tr>
                     <th>ID</th>
-                    <th>Сумма</th>
-                    <th>Описание</th>
-                    <th>Дата</th>
-                    <th>Пользователь</th>
+                    <th>{{ _('Сумма') }}</th>
+                    <th>{{ _('Описание') }}</th>
+                    <th>{{ _('Дата') }}</th>
+                    <th>{{ _('Пользователь') }}</th>
                 </tr>
             </thead>
 

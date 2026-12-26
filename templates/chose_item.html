@@ -4,16 +4,16 @@
 
 <div class="list-wrapper">
 
-    <h2>Выберите товары для КП{% if edit_offer_id %} №{{ edit_offer_id }}{% endif %}</h2>
+    <h2>{{ _('Выберите товары для КП') }}{% if edit_offer_id %} №{{ edit_offer_id }}{% endif %}</h2>
 
 </div>
 
 <div class="search-panel">
-    <label for="itemSearch">Поиск товара</label>
+    <label for="itemSearch">{{ _('Поиск товара') }}</label>
     <input
         type="text"
         id="itemSearch"
-        placeholder="Введите название товара"
+        placeholder="{{ _('Введите название товара') }}"
         autocomplete="off"
     >
 </div>
@@ -23,11 +23,11 @@
 <table>
     <thead>
         <tr>
-            <th>Наименование</th>
-            <th>Цена</th>
-            <th>Ед. изм.</th>
-            <th>Категория</th>
-            <th>Количество</th>
+            <th>{{ _('Наименование') }}</th>
+            <th>{{ _('Цена') }}</th>
+            <th>{{ _('Ед. изм.') }}</th>
+            <th>{{ _('Категория') }}</th>
+            <th>{{ _('Количество') }}</th>
         </tr>
     </thead>
 
@@ -35,22 +35,22 @@
 </table>
 <p id="picker-message" role="status"></p>
 <div class="picker-pagination">
-    <button type="button" id="picker-previous" disabled>Назад</button>
+    <button type="button" id="picker-previous" disabled>{{ _('Назад') }}</button>
     <span id="picker-page"></span>
-    <button type="button" id="picker-next" disabled>Далее</button>
+    <button type="button" id="picker-next" disabled>{{ _('Далее') }}</button>
 </div>
 <div class="picker-selected">
-    Выбрано товаров: <strong id="picker-count">0</strong>
+    {{ _('Выбрано товаров:') }} <strong id="picker-count">0</strong>
     <div id="picker-selection"></div>
 </div>
 <div id="picker-fields"></div>
 
 <div class="sticky-actions">
     {% if edit_offer_id %}
-    <a class="picker-back" href="{{ url_for('edit_offer', offer_id=edit_offer_id, draft=1) }}">Вернуться к КП</a>
+    <a class="picker-back" href="{{ url_for('edit_offer', offer_id=edit_offer_id, draft=1) }}">{{ _('Вернуться к КП') }}</a>
     {% endif %}
     <button class="icon-btn" type="submit">
-        {{ 'Добавить выбранные товары' if edit_offer_id else 'Готово' }}
+        {{ _('Добавить выбранные товары') if edit_offer_id else _('Готово') }}
     </button>
 </div>
 

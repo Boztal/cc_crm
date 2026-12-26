@@ -1,28 +1,27 @@
 {% extends 'catalog_base.html' %}
 
-{% block title %}КП сформировано{% endblock %}
+{% block title %}{{ _('КП сформировано') }}{% endblock %}
 
 {% block content %}
 <div class="success-card">
     <div class="checkmark">✓</div>
-    <p class="eyebrow">ГОТОВО</p>
-    <h1>Коммерческое предложение №{{ offer.id }} сформировано</h1>
+    <p class="eyebrow">{{ _('ГОТОВО') }}</p>
+    <h1>{{ _('Коммерческое предложение №') }}{{ offer.id }} {{ _('сформировано') }}</h1>
     <p class="lead">
-        {{ offer.contact_name }}, документ сохранён в системе. Менеджер увидит вашу заявку
-        и свяжется с вами по номеру {{ offer.phone }}.
+        {{ offer.contact_name }}, {{ _('документ сохранён в системе. Менеджер увидит вашу заявку и свяжется с вами по номеру') }} {{ offer.phone }}.
     </p>
 
     <div class="offer-summary">
-        <div><span>Клиент</span><strong>{{ offer.client }}</strong></div>
-        <div><span>Дата</span><strong>{{ offer.created_at.strftime("%d.%m.%Y") if offer.created_at else "" }}</strong></div>
-        <div><span>Позиций</span><strong>{{ offer.items|length }}</strong></div>
-        <div><span>Сумма</span><strong>{{ "{:,.2f}".format(grand_total).replace(",", " ") }} ₸</strong></div>
+        <div><span>{{ _('Клиент') }}</span><strong>{{ offer.client }}</strong></div>
+        <div><span>{{ _('Дата') }}</span><strong>{{ offer.created_at.strftime("%d.%m.%Y") if offer.created_at else "" }}</strong></div>
+        <div><span>{{ _('Позиций') }}</span><strong>{{ offer.items|length }}</strong></div>
+        <div><span>{{ _('Сумма') }}</span><strong>{{ "{:,.2f}".format(grand_total).replace(",", " ") }} ₸</strong></div>
     </div>
 
     <div class="success-actions">
         <a href="{{ url_for('public_quote_download', offer_id=offer.id, token=offer.access_token) }}"
-           class="primary-btn">Скачать КП в Excel</a>
-        <a href="{{ url_for('public_catalog') }}" class="secondary-btn">Вернуться в каталог</a>
+           class="primary-btn">{{ _('Скачать КП в Excel') }}</a>
+        <a href="{{ url_for('public_catalog') }}" class="secondary-btn">{{ _('Вернуться в каталог') }}</a>
     </div>
 </div>
 

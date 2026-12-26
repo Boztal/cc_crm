@@ -1,0 +1,11 @@
+<form class="language-switch" method="post" action="{{ url_for('set_language', lang='ru') }}" aria-label="{{ _('Выбор языка') }}">
+    <input type="hidden" name="next" value="{{ request.full_path if request.query_string else request.path }}">
+    <button type="submit" formaction="{{ url_for('set_language', lang='ru') }}" lang="ru" aria-pressed="{{ 'true' if language == 'ru' else 'false' }}">Рус</button>
+    <button type="submit" formaction="{{ url_for('set_language', lang='kk') }}" lang="kk" aria-pressed="{{ 'true' if language == 'kk' else 'false' }}">Қаз</button>
+</form>
+<style>
+.language-switch { display: inline-flex; align-items: center; gap: 2px; padding: 3px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; }
+.language-switch button { border: 0; border-radius: 5px; padding: 6px 9px; background: transparent; color: #334155; font: 600 13px Arial, sans-serif; cursor: pointer; width: auto; margin: 0; }
+.language-switch button[aria-pressed="true"] { background: #1e40af; color: #fff; }
+.language-switch button:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+</style>

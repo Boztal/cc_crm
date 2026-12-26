@@ -4,49 +4,49 @@
 
 <div class="list-wrapper">
 
-    <h2>Перечень продукции ТОО "Cell Constructions"</h2>
+    <h2>{{ _('Перечень продукции ТОО "Cell Constructions"') }}</h2>
 
     <div class="actions-panel">
 
         <a href="/add_item" class="action-btn add-btn">
-            ➕ Добавить товар
+            ➕ {{ _('Добавить товар') }}
         </a>
 
         <a href="/offers" class="action-btn offer-btn">
-            📄 Коммерческие предложения
+            📄 {{ _('Коммерческие предложения') }}
         </a>
 
         <a href="/stock" class="action-btn stock-btn">
-            📦 Склад
+            📦 {{ _('Склад') }}
         </a>
 
         <a href="/add_category" class="action-btn stock-btn">
-            📚 Категории
+            📚 {{ _('Категории') }}
         </a>
 
     </div>
 
     <form method="GET" action="/items" class="filter-panel">
-        <label for="product-search">Поиск товара</label>
+        <label for="product-search">{{ _('Поиск товара') }}</label>
         <input type="search" id="product-search" name="q" value="{{ search }}"
-               placeholder="Введите название товара" autocomplete="off">
+               placeholder="{{ _('Введите название товара') }}" autocomplete="off">
 
-        <label for="category_id">Категория</label>
+        <label for="category_id">{{ _('Категория') }}</label>
 
         <select name="category_id" id="category_id" onchange="this.form.submit()">
-            <option value="">Все категории</option>
+            <option value="">{{ _('Все категории') }}</option>
 
             {% for category in editCategories %}
             <option value="{{ category.id }}"
                     {% if selected_category_id == category.id %}selected{% endif %}>
-                {{ category.category_name }}
+                {{ category_name(category) }}
             </option>
             {% endfor %}
         </select>
 
-        <button type="submit" class="search-btn">Найти</button>
+        <button type="submit" class="search-btn">{{ _('Найти') }}</button>
         {% if selected_category_id or search %}
-        <a href="/items" class="reset-filter">Сбросить</a>
+        <a href="/items" class="reset-filter">{{ _('Сбросить') }}</a>
         {% endif %}
     </form>
 
@@ -55,10 +55,10 @@
         <table>
             <thead>
                 <tr>
-                    <th>Наименование</th>
-                    <th>Цена</th>
-                    <th>Ед. изм.</th>
-                    <th>Категория</th>
+                    <th>{{ _('Наименование') }}</th>
+                    <th>{{ _('Цена') }}</th>
+                    <th>{{ _('Ед. изм.') }}</th>
+                    <th>{{ _('Категория') }}</th>
                     <th></th>
                     <th></th>
                 </tr>
@@ -71,12 +71,12 @@
                 </tr>
 
                 {% for item in group["items"] %}
-                <tr data-product-row data-product-name="{{ item.name }}">
+                <tr data-product-row data-product-name="{{ item.name }} {{ item.name_kk or '' }}">
 
-                    <td>{{ item.name }}</td>
+                    <td>{{ product_name(item) }}</td>
                     <td>{{ item.price }}</td>
-                    <td>{{ item.unit }}</td>
-                    <td>{{ item.category.category_name }}</td>
+                    <td>{{ unit_name(item.unit) }}</td>
+                    <td>{{ category_name(item.category) }}</td>
 
                     <td>
                         <form method="POST" action="/delete_item"
@@ -99,7 +99,7 @@
                 {% endfor %}
                 {% endfor %}
                 <tr id="no-products" {% if grouped_items %}hidden{% endif %}>
-                    <td colspan="6">Товары не найдены.</td>
+                    <td colspan="6">{{ _('Товары не найдены.') }}</td>
                 </tr>
             </tbody>
 
@@ -115,7 +115,7 @@ const groupRows = Array.from(document.querySelectorAll("[data-product-group]"));
 const emptyRow = document.getElementById("no-products");
 
 function filterProducts() {
-    const query = productSearch.value.trim().toLocaleLowerCase("ru-RU");
+    const query = productSearch.value.trim().toLocaleLowerCase();
     let visible = 0;
     groupRows.forEach(group => { group.hidden = true; });
     let currentGroup = null;
@@ -124,7 +124,7 @@ function filterProducts() {
             currentGroup = row;
             return;
         }
-        const matches = row.dataset.productName.toLocaleLowerCase("ru-RU").includes(query);
+        const matches = row.dataset.productName.toLocaleLowerCase().includes(query);
         row.hidden = !matches;
         if (matches) {
             visible += 1;

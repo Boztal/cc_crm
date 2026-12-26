@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="{{ language }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Учет наличных средств</title>
+    <title>{{ _('Учет наличных средств') }}</title>
 
     <style>
         * {
@@ -93,21 +93,26 @@
 </head>
 
 <body>
+<script>
+    const uiTranslations = {{ interface_translations|tojson }};
+    const uiText = key => uiTranslations[key] || key;
+</script>
 
 <nav>
     <div class="nav-left">
-        <a href="{{ url_for('list_page') }}">Просмотр</a>
-        <a href="{{ url_for('add') }}">Ввод</a>
-        <a href="{{ url_for('report') }}">Отчет</a>
-        <a href="{{ url_for('item_page') }}">Продукция</a>
+        <a href="{{ url_for('list_page') }}">{{ _('Просмотр') }}</a>
+        <a href="{{ url_for('add') }}">{{ _('Ввод') }}</a>
+        <a href="{{ url_for('report') }}">{{ _('Отчет') }}</a>
+        <a href="{{ url_for('item_page') }}">{{ _('Продукция') }}</a>
         <a href="{{ url_for('offers_page') }}">
-            Коммерческие предложения
+            {{ _('Коммерческие предложения') }}
             {% if unseen_offer_count %}<span class="nav-badge">{{ unseen_offer_count }}</span>{% endif %}
         </a>
     </div>
 
     <div class="nav-right">
-        <a class="logout" href="{{ url_for('logout') }}">Выход</a>
+        {% include 'language_switch.html' %}
+        <a class="logout" href="{{ url_for('logout') }}">{{ _('Выход') }}</a>
     </div>
     
 </nav>

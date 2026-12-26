@@ -21,7 +21,7 @@
             const remove = document.createElement("button");
             remove.type = "button";
             remove.textContent = "×";
-            remove.setAttribute("aria-label", `Убрать ${item.name}`);
+            remove.setAttribute("aria-label", `${uiText("Убрать")} ${item.name}`);
             remove.addEventListener("click", () => {
                 selected.delete(id);
                 const input = body.querySelector(`[data-product-id="${id}"]`);
@@ -48,9 +48,9 @@
             input.type = "number";
             input.min = "0.01";
             input.step = "0.01";
-            input.placeholder = "Количество";
+            input.placeholder = uiText("Количество");
             input.dataset.productId = item.id;
-            input.setAttribute("aria-label", `Количество ${item.name}`);
+            input.setAttribute("aria-label", `${uiText("Количество")} ${item.name}`);
             input.value = selected.get(item.id)?.quantity || "";
             input.addEventListener("input", () => {
                 if (input.value && Number(input.value) > 0) {
@@ -69,7 +69,7 @@
     async function loadProducts() {
         controller?.abort();
         controller = new AbortController();
-        message.textContent = "Загрузка товаров…";
+        message.textContent = uiText("Загрузка товаров…");
         previous.disabled = next.disabled = true;
         try {
             const url = new URL(form.dataset.searchUrl, window.location.origin);
@@ -79,12 +79,12 @@
             if (!response.ok) throw new Error("request failed");
             const data = await response.json();
             renderRows(data.items);
-            message.textContent = data.items.length ? "" : "Товары не найдены";
-            pageLabel.textContent = `Страница ${page}`;
+            message.textContent = data.items.length ? "" : uiText("Товары не найдены");
+            pageLabel.textContent = `${uiText("Страница")} ${page}`;
             previous.disabled = page === 1;
             next.disabled = !data.has_next;
         } catch (error) {
-            if (error.name !== "AbortError") message.textContent = "Не удалось загрузить товары. Обновите страницу.";
+            if (error.name !== "AbortError") message.textContent = uiText("Не удалось загрузить товары. Обновите страницу.");
         }
     }
 

@@ -4,15 +4,19 @@
 
 <div class="categories-page">
     <div class="form-card">
-        <h2>Категории</h2>
+        <h2>{{ _('Категории') }}</h2>
 
         <form method="POST" action="/add_category" class="add-category-form">
             <div class="group">
-                <label>Новая категория</label>
-                <input type="text" name="category" placeholder="Например: трубостойка" required>
+                <label>{{ _('Новая категория') }}</label>
+                <input type="text" name="category" placeholder="{{ _('Например: трубостойка') }}" required>
+            </div>
+            <div class="group">
+                <label>{{ _('Название на казахском') }}</label>
+                <input type="text" name="category_name_kk" maxlength="200">
             </div>
 
-            <button type="submit" class="save-btn">Добавить</button>
+            <button type="submit" class="save-btn">{{ _('Добавить') }}</button>
         </form>
     </div>
 
@@ -20,7 +24,7 @@
         <table>
             <thead>
                 <tr>
-                    <th>Категория</th>
+                    <th>{{ _('Категория') }}</th>
                     <th class="action-col"></th>
                     <th class="action-col"></th>
                 </tr>
@@ -37,6 +41,10 @@
                                    name="category_name"
                                    value="{{ category.category_name }}"
                                    required>
+                            <input type="text" name="category_name_kk" maxlength="200"
+                                   aria-label="{{ _('Название на казахском') }}"
+                                   placeholder="{{ _('Название на казахском') }}"
+                                   value="{{ category.category_name_kk or '' }}">
                         </form>
                     </td>
 
@@ -44,7 +52,7 @@
                         <button type="submit"
                                 form="update-category-{{ category.id }}"
                                 class="edit-btn">
-                            Сохранить
+                            {{ _('Сохранить') }}
                         </button>
                     </td>
 
@@ -52,7 +60,7 @@
                         <form method="POST"
                               action="/delete_category/{{ category.id }}"
                               onsubmit="return confirm('Удалить категорию?')">
-                            <button type="submit" class="delete-btn">Удалить</button>
+                            <button type="submit" class="delete-btn">{{ _('Удалить') }}</button>
                         </form>
                     </td>
                 </tr>

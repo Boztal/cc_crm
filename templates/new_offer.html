@@ -10,12 +10,12 @@
 
         <div class="form-card">
 
-            <h2>Новое коммерческое предложение</h2>
+            <h2>{{ _('Новое коммерческое предложение') }}</h2>
 
             <form method="POST" action="/create_offer">
 
                 <div class="group">
-                    <label>Клиент</label>
+                    <label>{{ _('Клиент') }}</label>
 
                     <input
                         type="text"
@@ -26,12 +26,12 @@
                 </div>
 
                 <div class="group">
-                <label>Статус</label>
+                <label>{{ _('Статус') }}</label>
 
                 <div class="radio-group">
                     <label>
                         <input type="checkbox" name="status" value="paid" >
-                         Оплочен
+                         {{ _('Оплочен') }}
                     </label>
 
                 </div>
@@ -43,14 +43,14 @@
                         <thead>
                             <tr>
         <a href="/chose_item" class="add-btn">
-            Добавить товар
+            {{ _('Добавить товар') }}
         </a>
                             </tr>
                             <tr>
-                                <th>Товар</th>
-                                <th>Кол-во</th>
-                                <th>Цена</th>
-                                <th>Сумма</th>
+                                <th>{{ _('Товар') }}</th>
+                                <th>{{ _('Кол-во') }}</th>
+                                <th>{{ _('Цена') }}</th>
+                                <th>{{ _('Сумма') }}</th>
                                 <th>
 
                                 </th>
@@ -98,7 +98,7 @@
 
                 <div class="total-box">
 
-                    Итого:
+                    {{ _('Итого:') }}
                     <span id="totalAmount">
                         {{ grand_total }}
                     </span>
@@ -107,7 +107,7 @@
                 </div>
                 
                 <button type="submit" class="save-btn">
-                    Сохранить КП
+                    {{ _('Сохранить КП') }}
                 </button>
 
             </form>

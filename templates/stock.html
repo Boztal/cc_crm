@@ -2,34 +2,34 @@
 
 {% block content %}
 
-<h2>Склад</h2>
+<h2>{{ _('Склад') }}</h2>
 
 <form method="POST" action="/stock" class="stock-form">
     <select name="product_id" required>
-        <option value="">Выберите товар</option>
+        <option value="">{{ _('Выберите товар') }}</option>
 
         {% for product in products %}
         <option value="{{ product.id }}">
-            {{ product.name }} | {{ product.price }} ₸ | {{ product.unit }}
+            {{ product_name(product) }} | {{ product.price }} ₸ | {{ unit_name(product.unit) }}
         </option>
         {% endfor %}
     </select>
 
-    <input type="number" step="0.01" name="quantity" placeholder="Количество" required>
+    <input type="number" step="0.01" name="quantity" placeholder="{{ _('Количество') }}" required>
 
     <button type="submit">
-        Добавить на склад
+        {{ _('Добавить на склад') }}
     </button>
 </form>
 
 <table class="stock-table">
     <thead>
         <tr>
-            <th>Наименование</th>
-            <th>Цена</th>
-            <th>Ед. изм.</th>
-            <th>Количество</th>
-            <th>Сумма</th>
+            <th>{{ _('Наименование') }}</th>
+            <th>{{ _('Цена') }}</th>
+            <th>{{ _('Ед. изм.') }}</th>
+            <th>{{ _('Количество') }}</th>
+            <th>{{ _('Сумма') }}</th>
             <th></th>
         </tr>
     </thead>
@@ -37,15 +37,15 @@
     <tbody>
         {% for stock in stock_items %}
         <tr class="{% if stock.quantity == 0 %}zero-stock{% endif %}">
-            <td>{{ stock.product.name }}</td>
+            <td>{{ product_name(stock.product) }}</td>
             <td>{{ stock.product.price }}</td>
-            <td>{{ stock.product.unit }}</td>
+            <td>{{ unit_name(stock.product.unit) }}</td>
             <td>{{ stock.quantity }}</td>
             <td>{{ stock.product.price * stock.quantity }}</td>
             <td>
                 <form method="POST" action="/delete_stock/{{ stock.id }}"
                       onsubmit="return confirm('Удалить запись со склада?')">
-                    <button type="submit" class="delete-stock-btn">Удалить</button>
+                    <button type="submit" class="delete-stock-btn">{{ _('Удалить') }}</button>
                 </form>
             </td>
         </tr>

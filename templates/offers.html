@@ -4,12 +4,12 @@
    <div class="actions-panel">
 
         <a href="/new_offer" class="action-btn add-btn">
-            ➕ Создать КП
+            ➕ {{ _('Создать КП') }}
         </a>
 
 
         <a href="/stock" class="action-btn stock-btn">
-            📦 Склад
+            📦 {{ _('Склад') }}
         </a>
         
   
@@ -20,7 +20,7 @@
     <!-- 1. СПИСОК КП -->
     <div class="panel list">
         <h3>
-            Список КП
+            {{ _('Список КП') }}
             {% if unseen_website_offers %}
             <span class="new-count">{{ unseen_website_offers }}</span>
             {% endif %}
@@ -36,10 +36,10 @@
         <div class="kp-title">
             КП №{{ offer.id }}
             {% if offer.source == "website" %}
-            <span class="source-badge">САЙТ</span>
+            <span class="source-badge">{{ _('САЙТ') }}</span>
             {% endif %}
             {% if offer.source == "website" and not offer.manager_seen %}
-            <span class="new-badge-small">НОВОЕ</span>
+            <span class="new-badge-small">{{ _('НОВОЕ') }}</span>
             {% endif %}
         </div>
 
@@ -60,12 +60,12 @@
 
     <!-- 2. ШАПКА -->
     <div class="panel header" id="kpHeader">
-        Выберите КП
+        {{ _('Выберите КП') }}
     </div>
 
     <!-- 3. СОДЕРЖИМОЕ -->
     <div class="panel content" id="kpContent">
-        Содержимое появится здесь
+        {{ _('Содержимое появится здесь') }}
     </div>
 
 </div>
@@ -443,17 +443,17 @@ function selectKP(id) {
     const offer = offersData[id];
 
     const statusButtonText = offer.status_code === "paid"
-        ? "Сделать не оплаченным"
-        : "Отметить оплаченным";
+        ? uiText("Сделать не оплаченным")
+        : uiText("Отметить оплаченным");
 
     const sourceBadge = offer.source === "website"
-        ? '<span class="source-badge">САЙТ</span>'
+        ? `<span class="source-badge">${uiText("САЙТ")}</span>`
         : '';
 
     const acceptButton = offer.source === "website" && !offer.manager_seen
         ? `
             <form action="/accept_offer/${offer.id}" method="POST">
-                <button type="submit" class="status-change-btn">Принять в работу</button>
+                <button type="submit" class="status-change-btn">${uiText("Принять в работу")}</button>
             </form>
           `
         : '';
@@ -461,11 +461,11 @@ function selectKP(id) {
     const clientDetails = offer.source === "website"
         ? `
             <div class="client-details">
-                <b>Контакт:</b> ${escapeHtml(offer.contact_name || "—")}<br>
-                <b>Телефон:</b> ${escapeHtml(offer.phone || "—")}<br>
+                <b>${uiText("Контакт")}:</b> ${escapeHtml(offer.contact_name || "—")}<br>
+                <b>${uiText("Телефон")}:</b> ${escapeHtml(offer.phone || "—")}<br>
                 <b>Email:</b> ${escapeHtml(offer.email || "—")}<br>
-                <b>БИН / ИИН:</b> ${escapeHtml(offer.bin_iin || "—")}<br>
-                ${offer.client_comment ? `<b>Комментарий:</b> ${escapeHtml(offer.client_comment)}` : ""}
+                <b>${uiText("БИН / ИИН")}:</b> ${escapeHtml(offer.bin_iin || "—")}<br>
+                ${offer.client_comment ? `<b>${uiText("Комментарий")}:</b> ${escapeHtml(offer.client_comment)}` : ""}
             </div>
           `
         : '';
@@ -477,18 +477,18 @@ function selectKP(id) {
             <span class="status-badge ${offer.status_code === "paid" ? "paid-badge" : "new-badge"}">
                 ${offer.status}
             </span>
-            <span class="offer-id">КП №${offer.id}</span>
-            <span class="offer-id">Дата: ${offer.created_at}</span>
+            <span class="offer-id">${uiText("КП №")}${offer.id}</span>
+            <span class="offer-id">${uiText("Дата")}: ${offer.created_at}</span>
             ${sourceBadge}
         </div>
         ${clientDetails}
 
         <div class="offer-actions">
                 <a href="/export_offer_excel/${offer.id}" class="excel-offer-btn">
-                    Печать в Excel
+                    ${uiText("Печать в Excel")}
                 </a>
             <a href="/edit_offer/${offer.id}" class="status-change-btn">
-                Редактировать
+                ${uiText("Редактировать")}
             </a>
             ${acceptButton}
 
@@ -499,9 +499,9 @@ function selectKP(id) {
             </form>
 
             <form action="/delete_offer/${offer.id}" method="POST"
-                  onsubmit="return confirm('Удалить КП №${offer.id}?')">
+                  onsubmit="return confirm('${uiText("Удалить КП №")}${offer.id}?')">
                 <button type="submit" class="delete-offer-btn">
-                    Удалить КП
+                    ${uiText("Удалить КП")}
                 </button>
             </form>
         </div>
@@ -527,7 +527,7 @@ function selectKP(id) {
 
     if (offer.items.length === 0) {
         document.getElementById("kpContent").innerHTML = `
-            <p>В этом КП пока нет товаров.</p>
+            <p>${uiText("В этом КП пока нет товаров.")}</p>
         `;
         return;
     }
@@ -536,11 +536,11 @@ function selectKP(id) {
         <table class="offer-table">
             <thead>
                 <tr>
-                    <th>Товар</th>
-                    <th>Кол-во</th>
-                    <th>Ед.</th>
-                    <th>Цена</th>
-                    <th>Сумма</th>
+                    <th>${uiText("Товар")}</th>
+                    <th>${uiText("Кол-во")}</th>
+                    <th>${uiText("Ед.")}</th>
+                    <th>${uiText("Цена")}</th>
+                    <th>${uiText("Сумма")}</th>
                 </tr>
             </thead>
             <tbody>
@@ -548,7 +548,7 @@ function selectKP(id) {
             </tbody>
             <tfoot>
                 <tr>
-                    <td colspan="4"><b>Итого</b></td>
+                    <td colspan="4"><b>${uiText("Итого")}</b></td>
                     <td><b>${grandTotal}</b></td>
                 </tr>
             </tfoot>

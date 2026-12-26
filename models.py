@@ -34,6 +34,7 @@ class Category(db.Model):
     id = db.Column(db.Integer, primary_key=True)
 
     category_name = db.Column(db.String(200), nullable=False)
+    category_name_kk = db.Column(db.String(200))
     
     
     products = db.relationship(
@@ -50,6 +51,7 @@ class Product(db.Model):
     id = db.Column(db.Integer, primary_key=True)
 
     name = db.Column(db.String(200), nullable=False)
+    name_kk = db.Column(db.String(200))
 
     price = db.Column(db.Float, nullable=False)
 

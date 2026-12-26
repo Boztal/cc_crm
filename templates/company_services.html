@@ -1,0 +1,58 @@
+{% set directions = [
+    ('Металлоконструкции и крепления', 'Изготовление металлических деталей, кронштейнов, опор и креплений для базовых станций по типовым и индивидуальным проектам.', 'local:metal-structures.png'),
+    ('Проектирование и производство', 'Разработка технических решений, подготовка чертежей, лазерная и плазменная резка металла, изготовление и сборка изделий.', 'local:laser-production.png'),
+    ('Монтаж и модернизация БС', 'Комплекс работ по установке, реконструкции и модернизации базовых станций с учётом требований операторов связи и проектной документации.', 'https://images.openai.com/static-rsc-4/yAOTDckUjb45Gg5tWKC1xfcHjKEHpa7ELOmsvaN49IK88g5sX_Z7lYrp7zqyQCq-jX1yI8W9vDvDUQ0fadKqkK7a9KcTkaJqEyzfClR9fzcsGyGeRLcQFSIYG4NF3Uk2TBRqBvNF76Gh2PYbM_Z7je9LZNmLsP1nX6NVxh2YajU?purpose=inline'),
+    ('Сварка оптического волокна', 'Сварка оптических волокон, монтаж и восстановление волоконно-оптических линий связи.', 'https://images.openai.com/static-rsc-4/N5lUc8RGQ7EaVvK7-Bh3vm3ob84ki8bf-4V0oM0LM-FuTbSIRZyZsUdAF75c0DttRxPwCpR6HZWzV8Tly3E64Q8CeHw6Q44XBh-eeVB8Hh7QTScoAXXpmtBIW0GMR3s0kq1ODgsOd506SxmjMN5rq0CH2BlFQ4_J_sgXPjnjLNo?purpose=inline'),
+    ('Аренда оборудования Starlink', 'Предоставление спутникового оборудования Starlink в аренду для временных объектов, строительных площадок и удалённых локаций.', 'local:starlink-field-vehicle.png')
+] %}
+{% set capabilities = [
+    ('Инженерное проектирование', 'Разработка изделий с учётом особенностей объекта.', 'https://images.openai.com/static-rsc-4/07afqcda9CU3ZCzjszsQXtOmEUxrW9wrG2YhNPvYogvoQYsUsDjpyVP3jBobrCBfI-moR6AB4B3x6IAQ22lWsls_N68F6FoAQ0d6NcMUM-lrFhAgbIgHzOKJjzPGmnKA6fXHxgrcgk10ocPeEe8ogJYWfaM1C1_CAO9gg_srsfc?purpose=inline'),
+    ('Современное производство', 'Лазерная и плазменная резка металла.', 'local:laser-production.png'),
+    ('Изготовление металлоизделий', 'Производство деталей и сборочных конструкций.', 'https://images.openai.com/static-rsc-4/kpKuX2kjLQTeBqUtc2PUfISAaFfZY1wxU70JRCtT4CHUGkx0huz4lVpTJrFHqKcEoQcRbY4XPVT8_oFVDiVTwVIjB8Q1ExSCPKwroqDOshebjAC0_QfowmZMR6crFfOz14IF1SS-Qov824c0C4zs8s5fKOrcEGsP-uLiKROF9Qs?purpose=inline'),
+    ('Монтажные бригады', 'Реализация проектов непосредственно на объекте.', 'https://images.openai.com/static-rsc-4/navSVFalJkyfZW4kxzJW7aw2TqShbsLSWPrm6uiWChF0oiPo9J9Ebn2NEoAqOovMsVzf-XujVTJ5pAd7PTzmqqC3A3-pK9dURNH1zrm3EwK1eKwD5j1dAF2LwCsqI3XAhImxtgou9SCbLCQ0mfrBnTAksDjYGSm263zhJmCphHM?purpose=inline')
+] %}
+{% macro service_cards(cards) %}
+<div class="service-grid">
+    {% for title, description, image in cards %}
+    <article class="service-card">
+        <div class="service-image{% if image == 'local:metal-structures.png' %} technical-drawing{% endif %}">
+            <img src="{{ url_for('static', filename=image[6:]) if image.startswith('local:') else image }}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.hidden=true">
+        </div>
+        <div class="service-copy">
+            <h3>{{ _(title) }}</h3>
+            <p>{{ _(description) }}</p>
+        </div>
+    </article>
+    {% endfor %}
+</div>
+{% endmacro %}
+
+<section class="company-section">
+    <h2>{{ _('Наши направления') }}</h2>
+    {{ service_cards(directions) }}
+</section>
+
+<section class="company-section capabilities">
+    <h2>{{ _('Наши возможности') }}</h2>
+    {{ service_cards(capabilities) }}
+</section>
+
+<section class="company-section reasons">
+    <h2>{{ _('Почему Cell Constructions?') }}</h2>
+    <ul>
+        <li>{{ _('Комплексный подход от проекта до монтажа.') }}</li>
+        <li>{{ _('Собственные инженерные компетенции.') }}</li>
+        <li>{{ _('Доступ к производственным мощностям и современному оборудованию.') }}</li>
+        <li>{{ _('Индивидуальное изготовление по чертежам заказчика.') }}</li>
+        <li>{{ _('Ориентация на требования телекоммуникационной отрасли.') }}</li>
+        <li>{{ _('Возможность реализации комплексных проектов.') }}</li>
+    </ul>
+</section>
+
+<section class="company-section cooperation">
+    <h2>{{ _('Предлагаем сотрудничество') }}</h2>
+    <p>{{ _('Работаем с операторами связи, телекоммуникационными компаниями, генеральными подрядчиками и строительными организациями.') }}</p>
+    <p>{{ _('Принимаем заказы на изготовление металлоизделий, монтаж оборудования и модернизацию объектов связи.') }}</p>
+    <strong>{{ _('От инженерной идеи до готового объекта.') }}</strong>
+    <a class="primary-link" href="{{ url_for('public_catalog') }}">{{ _('Наша продукция') }} <span aria-hidden="true">→</span></a>
+</section>
