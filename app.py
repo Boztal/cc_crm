@@ -11,9 +11,11 @@ import os
 import math
 from urllib.parse import urlsplit
 from translations import KAZAKH, UNITS_KK
+from ai_consultant import ai_bp
 
 
 app = Flask(__name__)
+app.register_blueprint(ai_bp)
 
 # ---------------- CONFIG ----------------
 database_url = os.environ.get("DATABASE_URL")

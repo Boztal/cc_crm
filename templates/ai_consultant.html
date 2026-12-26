@@ -1,0 +1,23 @@
+<link rel="stylesheet" href="{{ url_for('static', filename='ai_consultant.css') }}">
+<div class="ai-widget" data-endpoint="{{ url_for('ai_consultant.consult') }}"
+     data-cart-url="{{ url_for('add_to_public_cart') }}" data-language="{{ language }}">
+    <button type="button" class="ai-toggle" aria-expanded="false" aria-controls="ai-panel">
+        {{ 'ИИ кеңесші' if language == 'kk' else 'ИИ-консультант' }}
+    </button>
+    <section id="ai-panel" class="ai-panel" hidden aria-label="{{ 'ИИ кеңесші' if language == 'kk' else 'ИИ-консультант' }}">
+        <header class="ai-header">
+            <strong>{{ 'Cell Constructions кеңесшісі' if language == 'kk' else 'Консультант Cell Constructions' }}</strong>
+            <button type="button" class="ai-close" aria-label="{{ 'Жабу' if language == 'kk' else 'Закрыть' }}">×</button>
+        </header>
+        <p class="ai-notice">{{ 'Хабарламалар жауап беру үшін OpenAI қызметіне жіберіледі. Құпия деректерді жазбаңыз.' if language == 'kk' else 'Сообщения отправляются в OpenAI для ответа. Не указывайте конфиденциальные данные.' }}</p>
+        <div class="ai-messages" role="log" aria-live="polite"></div>
+        <form class="ai-input-form">
+            <input class="ai-input" type="text" maxlength="1600" required autocomplete="off"
+                   aria-label="{{ 'Хабарлама' if language == 'kk' else 'Сообщение' }}"
+                   placeholder="{{ 'Сұрағыңызды жазыңыз' if language == 'kk' else 'Напишите вопрос' }}">
+            <button type="submit">{{ 'Жіберу' if language == 'kk' else 'Отправить' }}</button>
+        </form>
+        <p class="ai-status" role="status"></p>
+    </section>
+</div>
+<script src="{{ url_for('static', filename='ai_consultant.js') }}" defer></script>

@@ -46,6 +46,7 @@
             {% for card in category_group.list %}
             {% set product = card.product %}
             <article
+                id="product-{{ product.id }}"
                 class="product-row"
                 data-product-row
                 data-name="{{ product.name }} {{ product.name_kk or '' }}"
@@ -154,6 +155,18 @@ clearFiltersButton.addEventListener("click", () => {
 });
 
 filterCatalog();
+function revealLinkedProduct() {
+    if (!/^#product-\d+$/.test(window.location.hash)) return;
+    const row = document.getElementById(window.location.hash.slice(1));
+    if (!row) return;
+    searchInput.value = "";
+    categorySelect.value = "";
+    filterCatalog();
+    row.closest("details").open = true;
+    row.scrollIntoView({ block: "center" });
+}
+window.addEventListener("hashchange", revealLinkedProduct);
+revealLinkedProduct();
 </script>
 
 <style>
