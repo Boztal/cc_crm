@@ -57,6 +57,20 @@
             font-weight: 600;
         }
 
+        .nav-badge {
+            display: inline-grid;
+            place-items: center;
+            min-width: 20px;
+            height: 20px;
+            margin-left: 4px;
+            padding: 0 5px;
+            border-radius: 999px;
+            background: #dc2626;
+            color: #fff;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
         /* CONTAINER */
         .container {
             max-width: 1000px;
@@ -86,7 +100,10 @@
         <a href="{{ url_for('add') }}">Ввод</a>
         <a href="{{ url_for('report') }}">Отчет</a>
         <a href="{{ url_for('item_page') }}">Продукция</a>
-        <a href="{{ url_for('offers_page') }}">Коммерческие предложения</a>
+        <a href="{{ url_for('offers_page') }}">
+            Коммерческие предложения
+            {% if unseen_offer_count %}<span class="nav-badge">{{ unseen_offer_count }}</span>{% endif %}
+        </a>
     </div>
 
     <div class="nav-right">

@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 440" fill="none">
+<defs>
+  <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" stroke="#8cb9ce" stroke-opacity=".2" stroke-width=".8"/></pattern>
+  <radialGradient id="fade"><stop stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient>
+  <mask id="fade-grid"><rect width="640" height="440" fill="url(#fade)"/></mask>
+  <linearGradient id="panel" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#92c2d6"/><stop offset="1" stop-color="#427895"/></linearGradient>
+</defs>
+<rect width="640" height="440" fill="url(#grid)" mask="url(#fade-grid)"/>
+<g stroke="#8eb7cd" stroke-opacity=".4">
+  <path d="M35 79V45h34M574 45h34v34M35 359v34h34M574 393h34v-34"/>
+  <path d="M76 338l241 92 247-105M93 330l240 93M122 317l238 94M151 304l236 95M180 291l234 96M209 278l233 97M238 265l231 98M267 252l230 98M296 239l228 99"/>
+  <path d="M76 338l242-106M108 350l241-106M139 362l240-107M170 374l239-107M201 386l239-108M232 398l238-109M263 410l238-109M294 421l238-109"/>
+</g>
+<g stroke="#79a9c2" stroke-width="1.3" stroke-linejoin="round">
+  <path d="M190 345l126-53 134 54-126 56z" fill="#234e69"/>
+  <path d="M190 345v9l134 57 126-56v-9l-126 56z" fill="#183e58"/>
+  <path d="M324 402v9"/>
+  <path d="M211 345l105-44 112 45-105 47z" stroke-dasharray="4 5"/>
+  <path d="M250 349l20-9 22 9-21 10zM343 350l20-9 22 9-21 10z" fill="#315f78"/>
+  <path d="M250 349v5l21 10 21-10v-5M343 350v5l21 10 21-10v-5"/>
+</g>
+<g stroke="#8ab8cf" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M271 348L305 86M364 350L329 86" stroke-width="3.4"/>
+  <path d="M318 324L317 85" stroke-width="2" opacity=".65"/>
+  <g stroke-width="1.65" opacity=".9">
+    <path d="M277 305l78 8M284 259l65 10M290 216l53 9M296 177l41 8M301 139l31 7M305 103l25 5"/>
+    <path d="M271 348l84-35-71-54 59-34-47-48 36-31-27-43M364 350l-87-45 72-36-59-53 47-31-36-46 29-31"/>
+  </g>
+  <g stroke-width="1.15" opacity=".62">
+    <path d="M271 348l47-24-41-19 41-29-34-17 34-26-28-17 28-24-22-15 21-21-16-17 16-19-12-17"/>
+    <path d="M364 350l-46-26 37-11-37-37 31-7-31-36 25-8-25-33 19-7-19-29 14-10-14-26 12-12"/>
+  </g>
+  <path d="M305 86l12-6 12 6-12 6z" fill="#315f79" stroke-width="1.8"/>
+  <path d="M317 86V38" stroke-width="2.8"/>
+  <path d="M313 43h8M312 54h10" stroke-width="1.4"/>
+  <path d="M306 106l-42-17M329 106l38-15M309 93l-30-18M330 94l20-23" stroke-width="2.7"/>
+  <path d="M265 90l-8 13M367 91l8 13M280 76l-8 11" stroke-width="2"/>
+</g>
+<g stroke="#acd0df" stroke-width="1.5" stroke-linejoin="round">
+  <path d="M247 64l13-5 7 5-13 5z" fill="#a0c7d9"/>
+  <path d="M247 64l7 5v63l-7-5z" fill="#376881"/>
+  <path d="M254 69l13-5v63l-13 5z" fill="url(#panel)"/>
+  <path d="M250 73v49" stroke="#6a9bb6"/>
+  <path d="M362 65l13 5 7-4-13-5z" fill="#a0c7d9"/>
+  <path d="M362 65l13 5v63l-13-5z" fill="url(#panel)"/>
+  <path d="M375 70l7-4v63l-7 4z" fill="#376881"/>
+  <path d="M280 48l10-4 6 4-10 4z" fill="#a0c7d9"/>
+  <path d="M280 48l6 4v53l-6-4z" fill="#376881"/>
+  <path d="M286 52l10-4v53l-10 4z" fill="url(#panel)"/>
+</g>
+<g stroke="#f3a638" stroke-width="1.5" stroke-linecap="round">
+  <path d="M392 65q18 22 0 44M403 54q28 33 0 66M415 44q39 43 0 86" opacity=".8"/>
+  <path d="M263 84h-58l-24-23M343 219h92l26-24"/>
+  <circle cx="263" cy="84" r="3" fill="#f3a638"/>
+  <circle cx="343" cy="219" r="3" fill="#f3a638"/>
+</g>
+<g fill="#a1bfd0" font-family="Arial,Helvetica,sans-serif" font-size="10" letter-spacing="1.7">
+  <text x="42" y="30">CELL / BASE STATION</text>
+  <text x="110" y="53">ANTENNA</text>
+  <text x="463" y="190">MAST</text>
+  <text x="450" y="420">SCHEMATIC / 01</text>
+</g>
+<g stroke="#9fc4d6" stroke-opacity=".5"><path d="M46 382h66m-66-4v8m22-8v8m22-8v8m22-8v8"/></g>
+</svg>

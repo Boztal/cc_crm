@@ -19,17 +19,28 @@
 
     <!-- 1. СПИСОК КП -->
     <div class="panel list">
-        <h3>Список КП</h3>
+        <h3>
+            Список КП
+            {% if unseen_website_offers %}
+            <span class="new-count">{{ unseen_website_offers }}</span>
+            {% endif %}
+        </h3>
 
         <ul class="kp-list">
 
     {% for offer in offers %}
 
-   <li class="kp-item {% if offer.status == 'paid' %}paid-offer{% endif %}"
+   <li class="kp-item {% if offer.status == 'paid' %}paid-offer{% endif %} {% if offer.source == 'website' and not offer.manager_seen %}unseen-offer{% endif %}"
     onclick="selectKP('{{ offer.id }}')">
 
         <div class="kp-title">
             КП №{{ offer.id }}
+            {% if offer.source == "website" %}
+            <span class="source-badge">САЙТ</span>
+            {% endif %}
+            {% if offer.source == "website" and not offer.manager_seen %}
+            <span class="new-badge-small">НОВОЕ</span>
+            {% endif %}
         </div>
 
         <div class="kp-meta">
@@ -241,6 +252,55 @@ body {
     color: #666;
 }
 
+.new-count {
+    display: inline-grid;
+    place-items: center;
+    min-width: 24px;
+    height: 24px;
+    margin-left: 5px;
+    padding: 0 7px;
+    border-radius: 999px;
+    background: #dc2626;
+    color: white;
+    font-size: 12px;
+}
+
+.source-badge,
+.new-badge-small {
+    display: inline-block;
+    margin-left: 5px;
+    padding: 3px 6px;
+    border-radius: 5px;
+    font-size: 9px;
+    font-weight: 800;
+    vertical-align: middle;
+}
+
+.source-badge {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.new-badge-small {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.kp-item.unseen-offer {
+    border-color: #60a5fa;
+    box-shadow: inset 4px 0 #2563eb;
+}
+
+.client-details {
+    margin: 12px 0 0;
+    padding: 12px;
+    border-radius: 8px;
+    background: #f8fafc;
+    color: #475569;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
 .kp-date {
     margin-top: 4px;
     font-size: 12px;
@@ -372,6 +432,12 @@ body {
 <script>
 const offersData = {{ offers_data | tojson }};
 
+function escapeHtml(value) {
+    const element = document.createElement("div");
+    element.textContent = value == null ? "" : String(value);
+    return element.innerHTML;
+}
+
 function selectKP(id) {
 
     const offer = offersData[id];
@@ -380,8 +446,32 @@ function selectKP(id) {
         ? "Сделать не оплаченным"
         : "Отметить оплаченным";
 
+    const sourceBadge = offer.source === "website"
+        ? '<span class="source-badge">САЙТ</span>'
+        : '';
+
+    const acceptButton = offer.source === "website" && !offer.manager_seen
+        ? `
+            <form action="/accept_offer/${offer.id}" method="POST">
+                <button type="submit" class="status-change-btn">Принять в работу</button>
+            </form>
+          `
+        : '';
+
+    const clientDetails = offer.source === "website"
+        ? `
+            <div class="client-details">
+                <b>Контакт:</b> ${escapeHtml(offer.contact_name || "—")}<br>
+                <b>Телефон:</b> ${escapeHtml(offer.phone || "—")}<br>
+                <b>Email:</b> ${escapeHtml(offer.email || "—")}<br>
+                <b>БИН / ИИН:</b> ${escapeHtml(offer.bin_iin || "—")}<br>
+                ${offer.client_comment ? `<b>Комментарий:</b> ${escapeHtml(offer.client_comment)}` : ""}
+            </div>
+          `
+        : '';
+
     document.getElementById("kpHeader").innerHTML = `
-        <h3>${offer.client}</h3>
+        <h3>${escapeHtml(offer.client)}</h3>
 
         <div class="status-row">
             <span class="status-badge ${offer.status_code === "paid" ? "paid-badge" : "new-badge"}">
@@ -389,7 +479,9 @@ function selectKP(id) {
             </span>
             <span class="offer-id">КП №${offer.id}</span>
             <span class="offer-id">Дата: ${offer.created_at}</span>
+            ${sourceBadge}
         </div>
+        ${clientDetails}
 
         <div class="offer-actions">
                 <a href="/export_offer_excel/${offer.id}" class="excel-offer-btn">
@@ -398,6 +490,7 @@ function selectKP(id) {
             <a href="/edit_offer/${offer.id}" class="status-change-btn">
                 Редактировать
             </a>
+            ${acceptButton}
 
             <form action="/update_offer_status/${offer.id}" method="POST">
                 <button type="submit" class="status-change-btn">
@@ -423,9 +516,9 @@ function selectKP(id) {
 
         rows += `
             <tr>
-                <td>${item.name}</td>
+                <td>${escapeHtml(item.name)}</td>
                 <td>${item.quantity}</td>
-                <td>${item.unit}</td>
+                <td>${escapeHtml(item.unit)}</td>
                 <td>${item.price}</td>
                 <td>${item.total}</td>
             </tr>

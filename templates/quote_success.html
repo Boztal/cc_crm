@@ -1,0 +1,76 @@
+{% extends 'catalog_base.html' %}
+
+{% block title %}КП сформировано{% endblock %}
+
+{% block content %}
+<div class="success-card">
+    <div class="checkmark">✓</div>
+    <p class="eyebrow">ГОТОВО</p>
+    <h1>Коммерческое предложение №{{ offer.id }} сформировано</h1>
+    <p class="lead">
+        {{ offer.contact_name }}, документ сохранён в системе. Менеджер увидит вашу заявку
+        и свяжется с вами по номеру {{ offer.phone }}.
+    </p>
+
+    <div class="offer-summary">
+        <div><span>Клиент</span><strong>{{ offer.client }}</strong></div>
+        <div><span>Дата</span><strong>{{ offer.created_at.strftime("%d.%m.%Y") if offer.created_at else "" }}</strong></div>
+        <div><span>Позиций</span><strong>{{ offer.items|length }}</strong></div>
+        <div><span>Сумма</span><strong>{{ "{:,.2f}".format(grand_total).replace(",", " ") }} ₸</strong></div>
+    </div>
+
+    <div class="success-actions">
+        <a href="{{ url_for('public_quote_download', offer_id=offer.id, token=offer.access_token) }}"
+           class="primary-btn">Скачать КП в Excel</a>
+        <a href="{{ url_for('public_catalog') }}" class="secondary-btn">Вернуться в каталог</a>
+    </div>
+</div>
+
+<style>
+.success-card {
+    max-width: 760px;
+    margin: 30px auto;
+    padding: 42px;
+    border: 1px solid #dbe4ed;
+    border-radius: 18px;
+    background: #fff;
+    text-align: center;
+    box-shadow: 0 12px 35px rgba(15, 23, 42, .07);
+}
+.checkmark {
+    display: grid;
+    place-items: center;
+    width: 58px;
+    height: 58px;
+    margin: 0 auto 18px;
+    border-radius: 50%;
+    background: #dcfce7;
+    color: #15803d;
+    font-size: 31px;
+    font-weight: 800;
+}
+.eyebrow { margin: 0 0 7px; color: #15803d; font-size: 12px; font-weight: 800; letter-spacing: 1.2px; }
+h1 { margin: 0; font-size: 32px; line-height: 1.2; }
+.lead { max-width: 600px; margin: 15px auto 28px; color: #64748b; line-height: 1.6; }
+.offer-summary {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1px;
+    overflow: hidden;
+    margin: 25px 0;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    background: #e2e8f0;
+    text-align: left;
+}
+.offer-summary div { padding: 16px; background: #f8fafc; }
+.offer-summary span, .offer-summary strong { display: block; }
+.offer-summary span { margin-bottom: 5px; color: #64748b; font-size: 12px; }
+.success-actions { display: flex; justify-content: center; gap: 12px; }
+@media (max-width: 560px) {
+    .success-card { padding: 28px 18px; }
+    .offer-summary { grid-template-columns: 1fr; }
+    .success-actions { flex-direction: column; }
+}
+</style>
+{% endblock %}

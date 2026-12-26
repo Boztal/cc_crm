@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Cell Constructions{% endblock %}</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            background: #f4f6f8;
+            color: #18212f;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+        a { color: inherit; }
+        .store-header {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 18px;
+            padding: 15px max(20px, calc((100% - 1180px) / 2));
+            background: #fff;
+            border-bottom: 1px solid #e4e8ee;
+        }
+        .brand { text-decoration: none; font-size: 20px; font-weight: 800; }
+        .store-nav { display: flex; align-items: center; gap: 12px; }
+        .store-nav a {
+            padding: 9px 13px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .cart-link { background: #111827; color: #fff; }
+        .cart-count {
+            display: inline-grid;
+            place-items: center;
+            min-width: 22px;
+            height: 22px;
+            margin-left: 5px;
+            padding: 0 6px;
+            border-radius: 999px;
+            background: #fff;
+            color: #111827;
+            font-size: 12px;
+        }
+        .store-container { max-width: 1180px; margin: 0 auto; padding: 30px 20px 60px; }
+        .flash {
+            margin-bottom: 18px;
+            padding: 12px 15px;
+            border: 1px solid #bfdbfe;
+            border-radius: 9px;
+            background: #eff6ff;
+            color: #1e40af;
+        }
+        .primary-btn, .secondary-btn, .danger-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 11px 17px;
+            border: 0;
+            border-radius: 9px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .primary-btn { background: #2563eb; color: #fff; }
+        .primary-btn:hover { background: #1d4ed8; }
+        .secondary-btn { background: #e5e7eb; color: #1f2937; }
+        .danger-btn { padding: 8px 11px; background: #fee2e2; color: #991b1b; }
+        .money { white-space: nowrap; font-weight: 700; }
+        @media (max-width: 650px) {
+            .store-header { align-items: flex-start; padding: 12px 15px; }
+            .store-nav { gap: 4px; }
+            .store-nav a { padding: 8px; font-size: 13px; }
+            .store-container { padding: 20px 12px 45px; }
+        }
+    </style>
+    {% block head %}{% endblock %}
+</head>
+<body>
+    <header class="store-header">
+        <a href="{{ url_for('public_catalog') }}" class="brand">Cell Constructions</a>
+        <nav class="store-nav">
+            <a href="{{ url_for('login') }}">Главная</a>
+            <a href="{{ url_for('public_catalog') }}">Каталог</a>
+            <a href="{{ url_for('public_cart') }}" class="cart-link">
+                Корзина <span class="cart-count">{{ cart_count|default(0) }}</span>
+            </a>
+        </nav>
+    </header>
+
+    <main class="store-container">
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="flash">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

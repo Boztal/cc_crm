@@ -1,0 +1,120 @@
+{% extends 'catalog_base.html' %}
+
+{% block title %}Оформление КП{% endblock %}
+
+{% block content %}
+<div class="checkout-layout">
+    <section class="form-card">
+        <p class="eyebrow">ОФОРМЛЕНИЕ</p>
+        <h1>Данные для коммерческого предложения</h1>
+        <p class="intro">Менеджер получит ваши контактные данные вместе с готовым КП.</p>
+
+        <form method="POST" action="{{ url_for('public_checkout') }}">
+            <div class="hidden-field" aria-hidden="true">
+                <label>Ваш сайт<input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+            </div>
+
+            <label class="field">
+                <span>Название организации или ФИО *</span>
+                <input type="text" name="company_name" value="{{ request.form.get('company_name', '') }}"
+                       maxlength="200" required>
+            </label>
+
+            <div class="field-grid">
+                <label class="field">
+                    <span>Контактное лицо *</span>
+                    <input type="text" name="contact_name" value="{{ request.form.get('contact_name', '') }}"
+                           maxlength="200" required>
+                </label>
+                <label class="field">
+                    <span>Телефон *</span>
+                    <input type="tel" name="phone" value="{{ request.form.get('phone', '') }}"
+                           maxlength="50" placeholder="+7 700 000 00 00" required>
+                </label>
+                <label class="field">
+                    <span>Email</span>
+                    <input type="email" name="email" value="{{ request.form.get('email', '') }}"
+                           maxlength="200">
+                </label>
+                <label class="field">
+                    <span>БИН / ИИН</span>
+                    <input type="text" name="bin_iin" value="{{ request.form.get('bin_iin', '') }}"
+                           maxlength="20">
+                </label>
+            </div>
+
+            <label class="field">
+                <span>Комментарий</span>
+                <textarea name="client_comment" rows="4"
+                          placeholder="Срок поставки, адрес или другие пожелания">{{ request.form.get('client_comment', '') }}</textarea>
+            </label>
+
+            <label class="privacy">
+                <input type="checkbox" name="privacy_accepted" value="1" required>
+                <span>Я согласен на обработку предоставленных данных для подготовки КП.</span>
+            </label>
+
+            <div class="actions">
+                <a href="{{ url_for('public_cart') }}" class="secondary-btn">Вернуться в корзину</a>
+                <button type="submit" class="primary-btn">Сформировать КП</button>
+            </div>
+        </form>
+    </section>
+
+    <aside class="summary-card">
+        <h2>Ваш заказ</h2>
+        {% for item in items %}
+        <div class="summary-row">
+            <div>
+                <strong>{{ item.product.name }}</strong>
+                <span>{{ item.quantity }} {{ item.product.unit }}</span>
+            </div>
+            <span class="money">{{ "{:,.2f}".format(item.total).replace(",", " ") }} ₸</span>
+        </div>
+        {% endfor %}
+        <div class="summary-total">
+            <span>Итого</span>
+            <strong>{{ "{:,.2f}".format(grand_total).replace(",", " ") }} ₸</strong>
+        </div>
+    </aside>
+</div>
+
+<style>
+.checkout-layout { display: grid; grid-template-columns: minmax(0, 1fr) 370px; align-items: start; gap: 22px; }
+.form-card, .summary-card { padding: 28px; border: 1px solid #e2e8f0; border-radius: 15px; background: #fff; }
+.eyebrow { margin: 0 0 6px; color: #2563eb; font-size: 12px; font-weight: 800; letter-spacing: 1px; }
+h1 { margin: 0; font-size: 31px; }
+.intro { margin: 9px 0 25px; color: #64748b; }
+.field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.field { display: block; margin-bottom: 17px; }
+.field span { display: block; margin-bottom: 7px; color: #374151; font-size: 14px; font-weight: 700; }
+.field input, .field textarea {
+    width: 100%;
+    padding: 11px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font: inherit;
+}
+.field input:focus, .field textarea:focus { outline: none; border-color: #2563eb; box-shadow: 0 0 0 3px #dbeafe; }
+.privacy { display: flex; align-items: flex-start; gap: 9px; color: #475569; font-size: 13px; }
+.privacy input { margin-top: 2px; }
+.actions { display: flex; justify-content: space-between; gap: 12px; margin-top: 25px; }
+.hidden-field { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.summary-card { position: sticky; top: 85px; }
+.summary-card h2 { margin: 0 0 17px; }
+.summary-row { display: flex; justify-content: space-between; gap: 16px; padding: 13px 0; border-bottom: 1px solid #e5e7eb; }
+.summary-row strong, .summary-row span { display: block; }
+.summary-row strong { margin-bottom: 5px; font-size: 14px; }
+.summary-row div span { color: #64748b; font-size: 13px; }
+.summary-total { display: flex; justify-content: space-between; align-items: center; padding-top: 20px; }
+.summary-total strong { font-size: 23px; }
+@media (max-width: 850px) {
+    .checkout-layout { grid-template-columns: 1fr; }
+    .summary-card { position: static; grid-row: 1; }
+}
+@media (max-width: 560px) {
+    .field-grid { grid-template-columns: 1fr; gap: 0; }
+    .actions { flex-direction: column; }
+}
+</style>
+{% endblock %}

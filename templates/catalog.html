@@ -1,0 +1,290 @@
+{% extends 'catalog_base.html' %}
+
+{% block title %}Каталог продукции{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <p class="eyebrow">КАТАЛОГ ПРОДУКЦИИ</p>
+    <h1>Соберите коммерческое предложение онлайн</h1>
+    <p>Выберите товары, укажите количество и получите готовое КП.</p>
+</section>
+
+<div class="filters">
+    <input
+        type="search"
+        id="catalogSearch"
+        value="{{ search }}"
+        placeholder="Начните вводить название товара"
+        autocomplete="off"
+    >
+    <select id="catalogCategory">
+        <option value="">Все категории</option>
+        {% for category in categories %}
+        <option value="{{ category.id }}" {% if selected_category_id == category.id %}selected{% endif %}>
+            {{ category.category_name }}
+        </option>
+        {% endfor %}
+    </select>
+    <button type="button" id="clearFilters" class="secondary-btn">Сбросить</button>
+    <span class="results-count" id="resultsCount"></span>
+</div>
+
+<div class="category-list">
+    {% for category_group in product_cards|groupby("product.category.category_name") %}
+    <section class="category-group" data-category-group>
+        <header class="category-header">
+            <div>
+                <span class="category-label">Категория</span>
+                <h2>{{ category_group.grouper }}</h2>
+            </div>
+            <span class="category-count" data-category-count>
+                {{ category_group.list|length }} товаров
+            </span>
+        </header>
+
+        <div class="product-list">
+            {% for card in category_group.list %}
+            {% set product = card.product %}
+            <article
+                class="product-row"
+                data-product-row
+                data-name="{{ product.name|lower }}"
+                data-category="{{ product.category_id }}"
+            >
+                <div class="product-info">
+                    <h3>{{ product.name }}</h3>
+                </div>
+
+                <div class="availability-cell">
+                    <span class="availability {{ card.availability.code }}">{{ card.availability.label }}</span>
+                </div>
+
+                <div class="price">
+                    {{ "{:,.2f}".format(product.price).replace(",", " ") }} ₸
+                    <small>за {{ product.unit }}</small>
+                </div>
+
+                <form method="POST" action="{{ url_for('add_to_public_cart') }}" class="add-form">
+                    <input type="hidden" name="product_id" value="{{ product.id }}">
+                    <label>
+                        Количество
+                        <span class="quantity-control">
+                            <input type="number" name="quantity" value="1" min="0.01" step="0.01" required>
+                            <span>{{ product.unit }}</span>
+                        </span>
+                    </label>
+                    <button type="submit" class="primary-btn">В корзину</button>
+                </form>
+            </article>
+            {% endfor %}
+        </div>
+    </section>
+    {% else %}
+    <div class="empty-state">
+        <h2>Товары не найдены</h2>
+        <p>Попробуйте изменить поисковый запрос или выбрать другую категорию.</p>
+    </div>
+    {% endfor %}
+    {% if product_cards %}
+    <div class="empty-state interactive-empty" id="interactiveEmpty" hidden>
+        <h2>Ничего не найдено</h2>
+        <p>Измените название товара или выберите другую категорию.</p>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+const searchInput = document.getElementById("catalogSearch");
+const categorySelect = document.getElementById("catalogCategory");
+const clearFiltersButton = document.getElementById("clearFilters");
+const productRows = Array.from(document.querySelectorAll("[data-product-row]"));
+const categoryGroups = Array.from(document.querySelectorAll("[data-category-group]"));
+const resultsCount = document.getElementById("resultsCount");
+const interactiveEmpty = document.getElementById("interactiveEmpty");
+
+function normalizeText(value) {
+    return value.toLocaleLowerCase("ru-RU").trim();
+}
+
+function filterCatalog() {
+    const query = normalizeText(searchInput.value);
+    const categoryId = categorySelect.value;
+    let visibleCount = 0;
+
+    productRows.forEach(row => {
+        const matchesName = normalizeText(row.dataset.name).includes(query);
+        const matchesCategory = !categoryId || row.dataset.category === categoryId;
+        const isVisible = matchesName && matchesCategory;
+
+        row.hidden = !isVisible;
+        if (isVisible) {
+            visibleCount += 1;
+        }
+    });
+
+    categoryGroups.forEach(group => {
+        const visibleRows = Array.from(
+            group.querySelectorAll("[data-product-row]")
+        ).filter(row => !row.hidden);
+        const categoryCount = group.querySelector("[data-category-count]");
+
+        group.hidden = visibleRows.length === 0;
+        categoryCount.textContent = `${visibleRows.length} товаров`;
+    });
+
+    resultsCount.textContent = `Найдено: ${visibleCount}`;
+    if (interactiveEmpty) {
+        interactiveEmpty.hidden = visibleCount !== 0;
+    }
+}
+
+searchInput.addEventListener("input", filterCatalog);
+categorySelect.addEventListener("change", filterCatalog);
+clearFiltersButton.addEventListener("click", () => {
+    searchInput.value = "";
+    categorySelect.value = "";
+    searchInput.focus();
+    filterCatalog();
+});
+
+filterCatalog();
+</script>
+
+<style>
+.hero {
+    padding: 34px;
+    border-radius: 18px;
+    background: linear-gradient(135deg, #111827, #1e40af);
+    color: #fff;
+}
+.hero h1 { max-width: 700px; margin: 7px 0 10px; font-size: clamp(28px, 5vw, 46px); line-height: 1.08; }
+.hero p { margin: 0; color: #dbeafe; }
+.hero .eyebrow { color: #93c5fd; font-size: 12px; font-weight: 800; letter-spacing: 1.4px; }
+.filters {
+    display: grid;
+    grid-template-columns: minmax(220px, 1fr) minmax(180px, 260px) auto auto;
+    align-items: center;
+    gap: 10px;
+    margin: 22px 0;
+    padding: 15px;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, .05);
+}
+.results-count {
+    min-width: 90px;
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: right;
+}
+.filters input, .filters select, .add-form input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #d7dce3;
+    border-radius: 8px;
+    background: #fff;
+}
+.category-list {
+    display: grid;
+    gap: 20px;
+}
+.category-group[hidden] { display: none; }
+.category-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    gap: 20px;
+    padding: 0 4px 10px;
+}
+.category-label {
+    display: block;
+    margin-bottom: 3px;
+    color: #2563eb;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+.category-header h2 {
+    margin: 0;
+    color: #111827;
+    font-size: 21px;
+}
+.category-count {
+    padding: 5px 9px;
+    border-radius: 999px;
+    background: #e2e8f0;
+    color: #475569;
+    font-size: 12px;
+    font-weight: 700;
+}
+.product-list {
+    overflow: hidden;
+    border: 1px solid #e3e7ed;
+    border-radius: 14px;
+    background: #fff;
+}
+.product-row {
+    display: grid;
+    grid-template-columns: minmax(280px, 1fr) 135px 150px 260px;
+    align-items: center;
+    gap: 20px;
+    padding: 18px 20px;
+    border-bottom: 1px solid #e5e7eb;
+}
+.product-row:last-child { border-bottom: 0; }
+.product-row:hover { background: #f8fafc; }
+.product-row[hidden] { display: none; }
+.product-info h3 { margin: 0; font-size: 16px; line-height: 1.4; }
+.price { font-size: 17px; font-weight: 800; text-align: right; }
+.price small { display: block; margin-top: 4px; color: #64748b; font-size: 11px; font-weight: 500; }
+.availability { display: inline-block; padding: 5px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+.availability.available { background: #dcfce7; color: #166534; }
+.availability.low { background: #fef3c7; color: #92400e; }
+.availability.order { background: #e5e7eb; color: #475569; }
+.add-form { display: grid; grid-template-columns: 120px auto; align-items: end; gap: 10px; }
+.add-form label { color: #475569; font-size: 12px; font-weight: 600; }
+.quantity-control { display: flex; align-items: center; margin-top: 6px; }
+.quantity-control input { border-radius: 8px 0 0 8px; }
+.quantity-control > span {
+    align-self: stretch;
+    display: grid;
+    place-items: center;
+    min-width: 38px;
+    padding: 0 7px;
+    border: 1px solid #d7dce3;
+    border-left: 0;
+    border-radius: 0 8px 8px 0;
+    background: #f8fafc;
+    color: #64748b;
+}
+.empty-state { padding: 50px; text-align: center; }
+.interactive-empty[hidden] { display: none; }
+@media (max-width: 980px) {
+    .product-row { grid-template-columns: minmax(240px, 1fr) 130px 245px; }
+    .availability-cell { grid-column: 1; }
+    .price { grid-column: 2; grid-row: 1 / span 2; }
+    .add-form { grid-column: 3; grid-row: 1 / span 2; }
+    .filters { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 680px) {
+    .hero { padding: 25px 20px; }
+    .filters { grid-template-columns: 1fr; }
+    .category-header { padding: 0 3px 8px; }
+    .category-header h2 { font-size: 18px; }
+    .product-list { border: 0; background: transparent; }
+    .product-row {
+        grid-template-columns: 1fr auto;
+        margin-bottom: 10px;
+        border: 1px solid #e3e7ed;
+        border-radius: 12px;
+        background: #fff;
+    }
+    .product-info { grid-column: 1 / -1; }
+    .availability-cell { grid-column: 1; }
+    .price { grid-column: 2; grid-row: 2; }
+    .add-form { grid-column: 1 / -1; grid-row: auto; grid-template-columns: 1fr auto; }
+}
+</style>
+{% endblock %}

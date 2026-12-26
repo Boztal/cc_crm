@@ -1,148 +1,87 @@
-{% block content %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Cell Constructions — Компания</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='company.css') }}">
+</head>
+<body>
+    <header class="company-header">
+        <div class="header-inner">
+            <a class="company-brand" href="#home" aria-label="Cell Constructions, главная">
+                <svg viewBox="0 0 44 44" aria-hidden="true">
+                    <path d="M39 7H15L5 17v15l9 7h25V29H19l-4-4v-5l5-4h19z" fill="currentColor"/>
+                    <path d="M24 20h15v6H24z" fill="#f3a638"/>
+                </svg>
+                <span>Cell <strong>Constructions</strong></span>
+            </a>
+            <nav class="company-nav" aria-label="Навигация">
+                <a href="#about">О компании</a>
+                <a href="{{ url_for('public_catalog') }}">Продукция</a>
+            </nav>
+            <a class="header-login" href="#login">Вход для сотрудников <span aria-hidden="true">↗</span></a>
+        </div>
+    </header>
 
-<div class="auth-wrapper">
+    <main id="home">
+        <section class="company-hero">
+            <div class="hero-inner">
+                <div class="hero-copy">
+                    <p class="eyebrow"><span></span> ТОО Cell Constructions</p>
+                    <h1>Создаем опору<br>для телекоммуникаций</h1>
+                    <p class="hero-description">Изучайте каталог продукции и формируйте коммерческие предложения онлайн.</p>
+                    <div class="hero-actions">
+                        <a class="primary-link" href="{{ url_for('public_catalog') }}">Открыть каталог <span aria-hidden="true">→</span></a>
+                        <a class="about-link" href="#about">О компании <span aria-hidden="true">↓</span></a>
+                    </div>
+                </div>
+                <div class="hero-art">
+                    <img src="{{ url_for('static', filename='base_station.svg') }}" alt="Схема мачты базовой станции с панельными антеннами">
+                </div>
+            </div>
+        </section>
 
-    <div class="auth-card">
+        <section class="company-details" id="about">
+            <div class="about-copy">
+                <p class="section-kicker">О компании</p>
+                <h2>Cell Constructions</h2>
+                <p>Cell Constructions производит высококачественные изделия для конструкций базовых станций. Мы уделяем внимание точности изготовления, прочности и надёжности продукции, чтобы изделия соответствовали требованиям проектов. В нашем каталоге вы можете ознакомиться с продукцией и сформировать коммерческое предложение.</p>
+                <div class="feature-grid">
+                    <article>
+                        <h3>Индивидуальное изготовление</h3>
+                        <p>Изготавливаем изделия по вашим чертежам и проектам.</p>
+                    </article>
+                    <article>
+                        <h3>Сборка деталей</h3>
+                        <p>Собираем необходимые детали по TSSR и проектной документации.</p>
+                    </article>
+                    <article>
+                        <h3>Доставка на объект</h3>
+                        <p>Организуем доставку готовых изделий до места установки.</p>
+                    </article>
+                    <article>
+                        <h3>Консультации</h3>
+                        <p>Помогаем подобрать изделия с учётом требований проекта.</p>
+                    </article>
+                </div>
+            </div>
 
-        <h2>Вход в систему</h2>
-
-        <form method="POST" action="/">
-
-            <input type="text"
-                   name="user_login"
-                   placeholder="Логин"
-                   required>
-
-            <input type="password"
-                   name="user_password"
-                   placeholder="Пароль"
-                   required>
-
-            <button type="submit">
-                Войти
-            </button>
-
-            {% if error_message %}
-                <p class="error">{{ error_message }}</p>
-            {% endif %}
-
-        </form>
-
-    </div>
-
-</div>
-
-<style>
-
-* {
-    box-sizing: border-box;
-}
-
-.auth-wrapper {
-    min-height: 100vh;
-
-    display: flex;
-    justify-content: center;
-    align-items: center;
-
-    padding: 20px;
-
-    background: #f5f6f8;
-}
-
-.auth-card {
-    width: 100%;
-    max-width: 400px;
-
-    background: white;
-
-    padding: 30px 25px;
-
-    border-radius: 14px;
-
-    border: 1px solid #e6e6e6;
-
-    box-shadow: 0 2px 12px rgba(0,0,0,0.05);
-}
-
-.auth-card h2 {
-    text-align: center;
-
-    margin-bottom: 25px;
-
-    font-size: 24px;
-    font-weight: 600;
-}
-
-.auth-card input {
-    width: 100%;
-
-    padding: 14px;
-
-    margin-bottom: 15px;
-
-    border: 1px solid #dcdcdc;
-    border-radius: 8px;
-
-    font-size: 16px;
-}
-
-.auth-card input:focus {
-    outline: none;
-    border-color: #888;
-}
-
-.auth-card button {
-    width: 100%;
-
-    padding: 14px;
-
-    border: none;
-    border-radius: 8px;
-
-    background: #1f1f1f;
-    color: white;
-
-    font-size: 16px;
-    font-weight: 600;
-
-    cursor: pointer;
-
-    transition: 0.2s;
-}
-
-.auth-card button:hover {
-    background: black;
-}
-
-.error {
-    margin-top: 15px;
-
-    color: #c0392b;
-
-    text-align: center;
-
-    font-size: 14px;
-}
-
-/* MOBILE */
-
-@media (max-width: 480px) {
-
-    .auth-card {
-        padding: 25px 18px;
-    }
-
-    .auth-card h2 {
-        font-size: 22px;
-    }
-
-    .auth-card input,
-    .auth-card button {
-        font-size: 16px;
-    }
-}
-
-</style>
-
-{% endblock %}
+            <aside class="login-card" id="login">
+                <p class="section-kicker">Рабочая система</p>
+                <h2>Вход для сотрудников</h2>
+                <p class="login-description">Введите логин и пароль для доступа к CRM.</p>
+                <form method="POST" action="{{ url_for('login') }}">
+                    <label for="user-login">Логин</label>
+                    <input id="user-login" type="text" name="user_login" autocomplete="username" placeholder="Ваш логин" required>
+                    <label for="user-password">Пароль</label>
+                    <input id="user-password" type="password" name="user_password" autocomplete="current-password" placeholder="Ваш пароль" required>
+                    {% if error_message %}<p class="login-error" role="alert">{{ error_message }}</p>{% endif %}
+                    <button type="submit">Войти в систему <span aria-hidden="true">→</span></button>
+                </form>
+            </aside>
+        </section>
+    </main>
+    <footer class="company-footer">ТОО Cell Constructions</footer>
+</body>
+</html>

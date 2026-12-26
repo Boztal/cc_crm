@@ -12,7 +12,7 @@
                     <input
                         type="text"
                         name="client"
-                        value="{{ offer.client }}"
+                        value="{{ draft.client if draft else offer.client }}"
                         required
                         placeholder="Название компании"
                     >
@@ -26,41 +26,17 @@
                                 type="checkbox"
                                 name="status"
                                 value="paid"
-                                {% if offer.status == "paid" %}checked{% endif %}
+                                {% if (draft.status if draft else offer.status) == "paid" %}checked{% endif %}
                             >
                             Оплачен
                         </label>
                     </div>
                 </div>
 
-                <button type="button" class="add-btn" id="showAddProduct">
+                <button type="submit" class="add-btn" formmethod="POST" formnovalidate
+                        formaction="{{ url_for('choose_edit_offer_items', offer_id=offer.id) }}">
                     Добавить товар
                 </button>
-
-                <div class="add-product-panel" id="addProductPanel">
-                    <div class="group">
-                        <label>Товар</label>
-                        <select name="new_product_id" id="newProduct">
-                            <option value="">Выберите товар</option>
-                            {% for product in products %}
-                            <option value="{{ product.id }}" data-price="{{ product.price }}">
-                                {{ product.name }} — {{ product.price }} / {{ product.unit }}
-                            </option>
-                            {% endfor %}
-                        </select>
-                    </div>
-                    <div class="group">
-                        <label>Количество</label>
-                        <input
-                            type="number"
-                            name="new_quantity"
-                            id="newQuantity"
-                            min="0.01"
-                            step="0.01"
-                            placeholder="0"
-                        >
-                    </div>
-                </div>
 
                 <div class="table-wrapper">
                     <table id="offerTable">
@@ -75,11 +51,11 @@
                         </thead>
                         <tbody>
                             {% for item in offer.items %}
-                            <tr data-offer-row>
+                            <tr data-offer-row {% if draft and (item.id|string) in draft.removed %}class="removed-row"{% endif %}>
                                 <td>
                                     <input
                                         type="text"
-                                        value="{{ item.product.name if item.product else 'Товар удалён' }}"
+                                        value="{{ item.product_name or (item.product.name if item.product else 'Товар удалён') }}"
                                         disabled
                                     >
                                 </td>
@@ -87,7 +63,7 @@
                                     <input
                                         type="number"
                                         name="qty_{{ item.id }}"
-                                        value="{{ item.quantity }}"
+                                        value="{{ draft.quantities.get(item.id|string, item.quantity) if draft else item.quantity }}"
                                         min="0.01"
                                         step="0.01"
                                         data-quantity
@@ -97,7 +73,7 @@
                                 <td>
                                     <input
                                         type="number"
-                                        value="{{ item.product.price if item.product else 0 }}"
+                                        value="{{ item.price if item.price is not none else (item.product.price if item.product else 0) }}"
                                         step="0.01"
                                         data-price
                                         disabled
@@ -106,17 +82,29 @@
                                 <td>
                                     <input
                                         type="number"
-                                        value="{{ (item.quantity * item.product.price) if item.product else 0 }}"
+                                        value="{{ item.quantity * (item.price if item.price is not none else (item.product.price if item.product else 0)) }}"
                                         step="0.01"
                                         data-row-total
                                         disabled
                                     >
                                 </td>
                                 <td>
-                                    <input type="hidden" name="remove_{{ item.id }}" value="" data-remove>
+                                    <input type="hidden" name="remove_{{ item.id }}" value="{{ '1' if draft and (item.id|string) in draft.removed else '' }}" data-remove>
                                     <button type="button" class="delete-btn" data-delete-row title="Удалить">
                                         🗑
                                     </button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                            {% for product, quantity in added_products %}
+                            <tr data-offer-row>
+                                <td><input type="text" value="{{ product.name }}" disabled></td>
+                                <td><input type="number" name="new_qty_{{ product.id }}" value="{{ quantity }}" min="0.01" step="0.01" data-quantity required></td>
+                                <td><input type="number" value="{{ product.price }}" data-price disabled></td>
+                                <td><input type="number" data-row-total disabled></td>
+                                <td>
+                                    <input type="hidden" name="new_remove_{{ product.id }}" value="" data-remove>
+                                    <button type="button" class="delete-btn" data-delete-row title="Удалить">🗑</button>
                                 </td>
                             </tr>
                             {% endfor %}
@@ -148,8 +136,6 @@
 <script>
 const rows = document.querySelectorAll("[data-offer-row]");
 const totalAmount = document.getElementById("totalAmount");
-const addProductPanel = document.getElementById("addProductPanel");
-const showAddProduct = document.getElementById("showAddProduct");
 
 function updateTotal() {
     let grandTotal = 0;
@@ -167,12 +153,6 @@ function updateTotal() {
         grandTotal += rowTotal;
     });
 
-    const newProduct = document.getElementById("newProduct");
-    const newQuantity = Number(document.getElementById("newQuantity").value) || 0;
-    const selectedOption = newProduct.options[newProduct.selectedIndex];
-    const newPrice = Number(selectedOption?.dataset.price) || 0;
-
-    grandTotal += newQuantity * newPrice;
     totalAmount.textContent = grandTotal.toFixed(2);
 }
 
@@ -185,12 +165,6 @@ rows.forEach(row => {
     });
 });
 
-showAddProduct.addEventListener("click", () => {
-    addProductPanel.classList.toggle("visible");
-});
-
-document.getElementById("newProduct").addEventListener("change", updateTotal);
-document.getElementById("newQuantity").addEventListener("input", updateTotal);
 updateTotal();
 </script>
 

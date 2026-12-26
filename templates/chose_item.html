@@ -4,7 +4,7 @@
 
 <div class="list-wrapper">
 
-    <h2>Выберите товары для КП</h2>
+    <h2>Выберите товары для КП{% if edit_offer_id %} №{{ edit_offer_id }}{% endif %}</h2>
 
 </div>
 
@@ -18,7 +18,7 @@
     >
 </div>
 
-<form method="POST" action="/finish_offer">
+<form id="product-picker" data-search-url="{{ url_for('chose_item', search=1) }}" method="POST" action="{{ url_for('edit_offer_item_picker', offer_id=edit_offer_id) if edit_offer_id else url_for('finish_offer') }}">
 
 <table>
     <thead>
@@ -31,57 +31,45 @@
         </tr>
     </thead>
 
-    <tbody>
-
-        {% for item in items %}
-        <tr class="item-row" data-item-name="{{ item.name|lower }}">
-            <td>{{ item.name }}</td>
-            <td>{{ item.price }}</td>
-            <td>{{ item.unit }}</td>
-            <td>{{ item.category.category_name }}</td>
-            
-
-            <td>
-                <input type="number"
-                       step="0.1"
-                       name="qty_{{ item.id }}"
-                       placeholder="Количество">
-            </td>
-            
-        </tr>
-        {% endfor %}
-
-    </tbody>
+    <tbody id="picker-rows"></tbody>
 </table>
+<p id="picker-message" role="status"></p>
+<div class="picker-pagination">
+    <button type="button" id="picker-previous" disabled>Назад</button>
+    <span id="picker-page"></span>
+    <button type="button" id="picker-next" disabled>Далее</button>
+</div>
+<div class="picker-selected">
+    Выбрано товаров: <strong id="picker-count">0</strong>
+    <div id="picker-selection"></div>
+</div>
+<div id="picker-fields"></div>
 
 <div class="sticky-actions">
+    {% if edit_offer_id %}
+    <a class="picker-back" href="{{ url_for('edit_offer', offer_id=edit_offer_id, draft=1) }}">Вернуться к КП</a>
+    {% endif %}
     <button class="icon-btn" type="submit">
-        Готово
+        {{ 'Добавить выбранные товары' if edit_offer_id else 'Готово' }}
     </button>
 </div>
 
 </form>
 
-<script>
-const itemSearch = document.getElementById("itemSearch");
-const itemRows = document.querySelectorAll(".item-row");
-
-itemSearch.addEventListener("input", function () {
-    const query = this.value.trim().toLowerCase();
-
-    itemRows.forEach(function (row) {
-        const itemName = row.dataset.itemName || "";
-
-        if (itemName.includes(query)) {
-            row.style.display = "";
-        } else {
-            row.style.display = "none";
-        }
-    });
-});
-</script>
+<script src="{{ url_for('static', filename='product_picker.js') }}" defer></script>
 
 <style>
+
+.picker-pagination, .picker-selected, #picker-message {
+    margin: 12px 0;
+}
+.picker-pagination { display: flex; align-items: center; gap: 12px; }
+.picker-pagination button { padding: 8px 14px; cursor: pointer; }
+.picker-pagination button:disabled { cursor: default; opacity: .5; }
+#picker-selection { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.picker-chip { background: #e8efff; padding: 5px 9px; border-radius: 6px; }
+.picker-chip button { border: 0; background: transparent; cursor: pointer; font-size: 16px; }
+.sticky-actions { gap: 12px; }
 
 * {
     box-sizing: border-box;
@@ -235,10 +223,18 @@ input[type="number"]:focus {
     z-index: 20;
     display: flex;
     justify-content: flex-end;
+    gap: 12px;
     padding: 12px 24px;
     background: rgba(255, 255, 255, 0.94);
     border-top: 1px solid #e5e7eb;
     box-shadow: 0 -4px 18px rgba(0,0,0,0.08);
+}
+
+.picker-back {
+    align-self: center;
+    color: #3056d3;
+    text-decoration: none;
+    font-weight: 600;
 }
 
 /* MOBILE */

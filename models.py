@@ -96,6 +96,22 @@ class CommercialOffer(db.Model):
     
     stock_deducted = db.Column(db.Boolean, default=False)
 
+    source = db.Column(db.String(30), default="manager", nullable=False)
+
+    contact_name = db.Column(db.String(200))
+
+    phone = db.Column(db.String(50))
+
+    email = db.Column(db.String(200))
+
+    bin_iin = db.Column(db.String(20))
+
+    client_comment = db.Column(db.Text)
+
+    manager_seen = db.Column(db.Boolean, default=True, nullable=False)
+
+    access_token = db.Column(db.String(64), unique=True)
+
 
 
 # ---------------- OFFER ITEMS ----------------
@@ -105,6 +121,12 @@ class CommercialOfferItem(db.Model):
     id = db.Column(db.Integer, primary_key=True)
 
     quantity = db.Column(db.Float, nullable=False)
+
+    product_name = db.Column(db.String(200))
+
+    unit = db.Column(db.String(20))
+
+    price = db.Column(db.Float)
 
     # ---------- FOREIGN KEYS ----------
 
